@@ -11,6 +11,7 @@ import type {
   ArticleSummary,
   CareersContent,
   JobOpening,
+  ResearchContent,
 } from "../types/content";
 import type {
   ArticleQuery,
@@ -24,7 +25,7 @@ import { type ContentStore, readStore, writeStore } from "./store";
 
 /**
  * Serves content the admin can edit from the JSON store (`./store.ts`), and the
- * rest — the home film, About, Research and Contact bundles, digital tools —
+ * rest — the home film, About, Contact, the Research prose, digital tools —
  * straight from `../data`.
  *
  * Reads return copies rather than the stored arrays, so a caller sorting or
@@ -98,6 +99,22 @@ export const mockRepository: ContentAdminRepository = {
     return (await readStore()).articles.find((article) => article.slug === slug) ?? null;
   },
 
+  async listResearchProgrammes() {
+    return [...(await readStore()).programmes];
+  },
+
+  async getResearchProgramme(slug) {
+    return (await readStore()).programmes.find((p) => p.slug === slug) ?? null;
+  },
+
+  async listTrainingCourses() {
+    return [...(await readStore()).courses];
+  },
+
+  async getTrainingCourse(slug) {
+    return (await readStore()).courses.find((c) => c.slug === slug) ?? null;
+  },
+
   async getHomeContent() {
     return homeContent;
   },
@@ -117,8 +134,11 @@ export const mockRepository: ContentAdminRepository = {
     return { ...careersContent, openings };
   },
 
-  async getResearchContent() {
-    return researchContent;
+  async getResearchContent(): Promise<ResearchContent> {
+    // The prose is code-edited; programmes and courses come from the store,
+    // as the vacancies do for careers.
+    const { programmes, courses } = await readStore();
+    return { ...researchContent, programmes: [...programmes], courses: [...courses] };
   },
 
   async getContactContent() {
@@ -192,6 +212,22 @@ export const mockRepository: ContentAdminRepository = {
 
   deleteArticle(slug) {
     return remove("articles", slug, (a) => a.slug);
+  },
+
+  saveResearchProgramme(programme) {
+    return upsert("programmes", programme, (p) => p.slug);
+  },
+
+  deleteResearchProgramme(slug) {
+    return remove("programmes", slug, (p) => p.slug);
+  },
+
+  saveTrainingCourse(course) {
+    return upsert("courses", course, (c) => c.slug);
+  },
+
+  deleteTrainingCourse(slug) {
+    return remove("courses", slug, (c) => c.slug);
   },
 
   /** Every job, whatever its status — this is the CMS listing. */

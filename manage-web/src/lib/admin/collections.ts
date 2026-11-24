@@ -8,16 +8,20 @@ import type {
   JobStatus,
   Market,
   Project,
+  ResearchProgramme,
+  ResearchStatus,
+  ResearchTheme,
   Service,
   ServiceCategory,
+  TrainingCourse,
+  TrainingFormat,
+  TrainingLevel,
 } from "@sdrs/shared/types/content";
 import {
   type FieldSpec,
   type FieldValues,
   STAT_COLUMNS,
   group,
-  image,
-  imageToValues,
   list,
   num,
   type ScalarSpec,
@@ -33,7 +37,7 @@ import type { UserRole } from "@/types/user";
  *
  * Each entry says what an entity's form looks like, how to list it, how to load
  * it into that form and how to save it. The admin's list and form pages are
- * generic over this, so a seventh collection is one descriptor here — the same
+ * generic over this, so another collection is one descriptor here — the same
  * bargain `mappers.ts` strikes for cards.
  *
  * Domain types stay inside these descriptors on purpose: the pages deal only in
@@ -178,8 +182,15 @@ function selectField(
   return { name, label, kind: "select", required: true, options };
 }
 
-function imageField(label = "Image"): FieldSpec {
-  return { kind: "image", name: "image", label };
+/** Services, projects and articles store only a URL; the UI derives the rest. */
+function imageUrlField(): ScalarSpec {
+  return {
+    name: "imageUrl",
+    label: "Image URL",
+    kind: "text",
+    maxLength: 600,
+    hint: "The image on S3. Leave blank to use the generated gradient placeholder.",
+  };
 }
 
 function statsField(): FieldSpec {
@@ -240,6 +251,20 @@ const CAREER_LEVELS: readonly CareerLevel[] = [
  * accident — going live has to be a deliberate choice.
  */
 const JOB_STATUSES: readonly JobStatus[] = ["Draft", "Open", "Closed"];
+
+const RESEARCH_THEMES: readonly ResearchTheme[] = [
+  "Climate and carbon",
+  "Materials",
+  "Resilience",
+  "Mobility",
+  "Digital and data",
+];
+
+const RESEARCH_STATUSES: readonly ResearchStatus[] = ["Active", "Field trial", "Published"];
+
+const TRAINING_FORMATS: readonly TrainingFormat[] = ["In person", "Online", "Hybrid"];
+
+const TRAINING_LEVELS: readonly TrainingLevel[] = ["Introductory", "Intermediate", "Advanced"];
 
 /** Narrows a submitted select value back to its union, falling back to the first option. */
 function asOption<T extends string>(value: string, options: readonly T[]): T {
@@ -358,7 +383,7 @@ const services: AdminCollection = {
       required: true,
       minLength: 40,
     },
-    imageField(),
+    imageUrlField(),
     linesField(
       "capabilities",
       "Capabilities",
@@ -391,20 +416,21 @@ const services: AdminCollection = {
       category: service.category,
       tagline: service.tagline,
       description: service.description,
-      image: imageToValues(service.image),
+      imageUrl: service.imageUrl ?? "",
       capabilities: service.capabilities,
       relatedMarketSlugs: service.relatedMarketSlugs,
     };
   },
 
   async save(values, previousId) {
+    const imageUrl = str(values, "imageUrl");
     const service: Service = {
       slug: str(values, "slug"),
       name: str(values, "name"),
       category: asOption(str(values, "category"), SERVICE_CATEGORIES),
       tagline: str(values, "tagline"),
       description: str(values, "description"),
-      image: image(values, "image"),
+      ...(imageUrl ? { imageUrl } : {}),
       capabilities: list(values, "capabilities"),
       relatedMarketSlugs: list(values, "relatedMarketSlugs"),
     };
@@ -474,7 +500,7 @@ const projects: AdminCollection = {
       required: true,
       minLength: 40,
     },
-    imageField(),
+    imageUrlField(),
     statsField(),
     linesField("highlights", "Highlights", "One per line."),
   ],
@@ -509,7 +535,7 @@ const projects: AdminCollection = {
       serviceSlugs: project.serviceSlugs,
       summary: project.summary,
       description: project.description,
-      image: imageToValues(project.image),
+      imageUrl: project.imageUrl ?? "",
       stats: statsToValues(project.stats),
       highlights: project.highlights,
     };
@@ -517,6 +543,7 @@ const projects: AdminCollection = {
 
   async save(values, previousId) {
     const location = group(values, "location");
+    const imageUrl = str(values, "imageUrl");
     const project: Project = {
       slug: str(values, "slug"),
       title: str(values, "title"),
@@ -530,7 +557,7 @@ const projects: AdminCollection = {
       serviceSlugs: list(values, "serviceSlugs"),
       summary: str(values, "summary"),
       description: str(values, "description"),
-      image: image(values, "image"),
+      ...(imageUrl ? { imageUrl } : {}),
       stats: stats(values, "stats"),
       highlights: list(values, "highlights"),
     };
@@ -585,13 +612,7 @@ const articles: AdminCollection = {
       "One paragraph per line. Blank lines are ignored.",
       true,
     ),
-    {
-      name: "imageUrl",
-      label: "Image URL",
-      kind: "text",
-      maxLength: 600,
-      hint: "The image on S3. Leave blank to use the generated gradient placeholder.",
-    },
+    imageUrlField(),
     {
       kind: "tags",
       name: "tags",
@@ -659,6 +680,208 @@ const articles: AdminCollection = {
 
   remove(id) {
     return content.deleteArticle(id);
+  },
+};
+
+// --- Research programmes ---------------------------------------------------
+
+const programmes: AdminCollection = {
+  name: "research-programmes",
+  label: "Research",
+  singular: "research programme",
+  description:
+    "The programmes on /research-and-training. The rest of that page is code-edited.",
+  fields: [
+    slugField("The programme's id. There is no programme page, so it is not a URL."),
+    { name: "title", label: "Title", kind: "text", required: true, maxLength: 200 },
+    selectField("theme", "Theme", RESEARCH_THEMES),
+    selectField("status", "Status", RESEARCH_STATUSES),
+    {
+      name: "summary",
+      label: "Summary",
+      kind: "textarea",
+      required: true,
+      maxLength: 2000,
+      hint: "Shown on the card.",
+    },
+    {
+      name: "startedYear",
+      label: "Year started",
+      kind: "number",
+      required: true,
+      hint: "The year the programme was funded.",
+      refine: (value) => {
+        const year = Number(value);
+        return Number.isInteger(year) && year >= 1900 && year <= 2100
+          ? undefined
+          : "Enter a four-digit year.";
+      },
+    },
+    {
+      kind: "group",
+      name: "lead",
+      label: "Lead",
+      fields: [
+        { name: "name", label: "Name", kind: "text", required: true, maxLength: 160 },
+        { name: "role", label: "Role", kind: "text", required: true, maxLength: 160 },
+      ],
+    },
+    linesField(
+      "partners",
+      "Partners",
+      "Universities, institutes and clients working on it — one per line.",
+    ),
+    linesField("outputs", "Outputs", "What it has produced so far — one per line."),
+    imageUrlField(),
+  ],
+
+  async list() {
+    const entities = await content.listResearchProgrammes();
+    return entities.map((programme) => ({
+      id: programme.slug,
+      title: programme.title,
+      meta: [programme.status, programme.theme, `since ${programme.startedYear}`],
+    }));
+  },
+
+  async values(id) {
+    const programme = await content.getResearchProgramme(id);
+    if (!programme) return null;
+
+    return {
+      slug: programme.slug,
+      title: programme.title,
+      theme: programme.theme,
+      status: programme.status,
+      summary: programme.summary,
+      startedYear: programme.startedYear,
+      lead: { name: programme.lead.name, role: programme.lead.role },
+      partners: programme.partners,
+      outputs: programme.outputs,
+      imageUrl: programme.imageUrl ?? "",
+    };
+  },
+
+  async save(values, previousId) {
+    const lead = group(values, "lead");
+    const imageUrl = str(values, "imageUrl");
+    const programme: ResearchProgramme = {
+      slug: str(values, "slug"),
+      title: str(values, "title"),
+      theme: asOption(str(values, "theme"), RESEARCH_THEMES),
+      status: asOption(str(values, "status"), RESEARCH_STATUSES),
+      summary: str(values, "summary"),
+      startedYear: num(values, "startedYear"),
+      lead: { name: lead.name ?? "", role: lead.role ?? "" },
+      partners: list(values, "partners"),
+      outputs: list(values, "outputs"),
+      ...(imageUrl ? { imageUrl } : {}),
+    };
+
+    await content.saveResearchProgramme(programme);
+    await removeRenamed(previousId, programme.slug, content.deleteResearchProgramme);
+    return programme.slug;
+  },
+
+  remove(id) {
+    return content.deleteResearchProgramme(id);
+  },
+};
+
+// --- Training courses ------------------------------------------------------
+
+const courses: AdminCollection = {
+  name: "training-courses",
+  label: "Training",
+  singular: "training course",
+  description:
+    "The courses on /research-and-training. Each card links to the contact form.",
+  fields: [
+    slugField("The course's id. There is no course page, so it is not a URL."),
+    { name: "title", label: "Title", kind: "text", required: true, maxLength: 200 },
+    {
+      name: "discipline",
+      label: "Discipline",
+      kind: "text",
+      required: true,
+      maxLength: 160,
+    },
+    selectField("format", "Format", TRAINING_FORMATS),
+    selectField("level", "Level", TRAINING_LEVELS),
+    {
+      name: "duration",
+      label: "Duration",
+      kind: "text",
+      required: true,
+      maxLength: 80,
+      hint: 'As a reader would say it, e.g. "2 days" or "6 weeks, part time".',
+    },
+    {
+      name: "summary",
+      label: "Summary",
+      kind: "textarea",
+      required: true,
+      maxLength: 2000,
+      hint: "Shown on the card.",
+    },
+    linesField(
+      "outcomes",
+      "Outcomes",
+      "What a participant can do by the end of it — one per line.",
+    ),
+    dateField("nextStartsAt", "Next cohort starts"),
+    imageUrlField(),
+  ],
+
+  async list() {
+    const entities = await content.listTrainingCourses();
+    return entities.map((course) => ({
+      id: course.slug,
+      title: course.title,
+      meta: [course.level, course.format, course.duration, `starts ${course.nextStartsAt}`],
+    }));
+  },
+
+  async values(id) {
+    const course = await content.getTrainingCourse(id);
+    if (!course) return null;
+
+    return {
+      slug: course.slug,
+      title: course.title,
+      discipline: course.discipline,
+      format: course.format,
+      level: course.level,
+      duration: course.duration,
+      summary: course.summary,
+      outcomes: course.outcomes,
+      nextStartsAt: course.nextStartsAt,
+      imageUrl: course.imageUrl ?? "",
+    };
+  },
+
+  async save(values, previousId) {
+    const imageUrl = str(values, "imageUrl");
+    const course: TrainingCourse = {
+      slug: str(values, "slug"),
+      title: str(values, "title"),
+      discipline: str(values, "discipline"),
+      format: asOption(str(values, "format"), TRAINING_FORMATS),
+      level: asOption(str(values, "level"), TRAINING_LEVELS),
+      duration: str(values, "duration"),
+      summary: str(values, "summary"),
+      outcomes: list(values, "outcomes"),
+      nextStartsAt: str(values, "nextStartsAt"),
+      ...(imageUrl ? { imageUrl } : {}),
+    };
+
+    await content.saveTrainingCourse(course);
+    await removeRenamed(previousId, course.slug, content.deleteTrainingCourse);
+    return course.slug;
+  },
+
+  remove(id) {
+    return content.deleteTrainingCourse(id);
   },
 };
 
@@ -822,6 +1045,8 @@ export const adminCollections: readonly AdminCollection[] = [
   services,
   projects,
   articles,
+  programmes,
+  courses,
   openings,
   enquiries,
   usersCollection,

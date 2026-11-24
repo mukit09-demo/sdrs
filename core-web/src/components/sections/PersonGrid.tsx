@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Media } from "@/components/ui/Media";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils/cn";
@@ -36,12 +37,35 @@ export function PersonGrid({
             />
             <div className="pt-5">
               <h3 className="text-lg font-medium text-ink-900">{person.name}</h3>
-              <p className="mt-1 text-sm text-brand-600">{person.role}</p>
+              {person.postNominals && (
+                <p className="mt-0.5 text-xs tracking-wide text-ink-500">
+                  {person.postNominals}
+                </p>
+              )}
+              <p className="mt-2 text-sm text-brand-600">{person.role}</p>
               <p className="mt-1 text-sm text-ink-500">{person.location}</p>
-              {showQuote && (
+              {!!person.credentials?.length && (
+                <ul className="mt-4 flex flex-col gap-2 border-t border-ink-200 pt-4 text-sm leading-relaxed text-ink-600">
+                  {person.credentials.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              )}
+              {showQuote && person.quote && (
                 <blockquote className="mt-4 border-l-2 border-ink-200 pl-4 text-sm leading-relaxed text-ink-600">
                   {person.quote}
                 </blockquote>
+              )}
+              {person.website && (
+                <Button
+                  href={person.website}
+                  variant="link"
+                  icon="external"
+                  className="mt-4"
+                  aria-label={`Personal website of ${person.name} (opens in a new tab)`}
+                >
+                  Personal website
+                </Button>
               )}
             </div>
           </Reveal>

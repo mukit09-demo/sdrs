@@ -1,0 +1,142 @@
+# Training courses, listed on /research-and-training beside the research
+# programmes. next_starts_at is a date, not an instant: a cohort starts on a
+# day, wherever the reader is.
+
+databaseChangeLog:
+  - changeSet:
+      id: "010-00-create-training-course-sequence"
+      author: "mukit09"
+      comment: >-
+        increment by 1 must match allocationSize = 1 on the entity's
+        @SequenceGenerator, as for every other sequence here.
+      changes:
+        - createSequence:
+            sequenceName: "training_course_id_seq"
+            startValue: 1
+            incrementBy: 1
+            cycle: false
+  - changeSet:
+      id: "010-01-create-training-course"
+      author: "mukit09"
+      changes:
+        - createTable:
+            tableName: "training_course"
+            columns:
+              - column:
+                  name: "id"
+                  type: "bigint"
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: "pk_training_course"
+                    nullable: false
+              - column:
+                  name: "slug"
+                  type: "varchar(160)"
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: "uk_training_course_slug"
+              - column:
+                  name: "title"
+                  type: "varchar(200)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "discipline"
+                  type: "varchar(160)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "format"
+                  type: "varchar(40)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "level"
+                  type: "varchar(40)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "duration"
+                  type: "varchar(80)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "summary"
+                  type: "varchar(2000)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "next_starts_at"
+                  type: "date"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "image_url"
+                  type: "varchar(600)"
+              - column:
+                  name: "created_at"
+                  type: "timestamp with time zone"
+                  defaultValueComputed: "now()"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "updated_at"
+                  type: "timestamp with time zone"
+                  defaultValueComputed: "now()"
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: "010-02-create-training-course-outcome"
+      author: "mukit09"
+      changes:
+        - createTable:
+            tableName: "training_course_outcome"
+            columns:
+              - column:
+                  name: "course_id"
+                  type: "bigint"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "position"
+                  type: "int"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "outcome"
+                  type: "varchar(300)"
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: "training_course_outcome"
+            columnNames: "course_id, position"
+            constraintName: "pk_training_course_outcome"
+        - addForeignKeyConstraint:
+            baseTableName: "training_course_outcome"
+            baseColumnNames: "course_id"
+            referencedTableName: "training_course"
+            referencedColumnNames: "id"
+            constraintName: "fk_training_course_outcome_owner"
+            onDelete: "CASCADE"
+  - changeSet:
+      id: "010-03-training-course-check-constraints"
+      author: "mukit09"
+      comment: >-
+        format and level hold the constants of TrainingFormat and TrainingLevel,
+        not their labels — IN_PERSON in the column, "In person" on the wire.
+      changes:
+        - sql:
+            sql: |-
+              alter table training_course
+                  add constraint training_course_format_known
+                  check (format in ('IN_PERSON', 'ONLINE', 'HYBRID'));
+
+              alter table training_course
+                  add constraint training_course_level_known
+                  check (level in ('INTRODUCTORY', 'INTERMEDIATE', 'ADVANCED'));
+      rollback:
+        - sql:
+            sql: |-
+              alter table training_course drop constraint training_course_level_known;
+              alter table training_course drop constraint training_course_format_known;

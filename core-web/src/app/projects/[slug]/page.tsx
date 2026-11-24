@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BrandText } from "@/components/layout/Logo";
 import { CardGrid } from "@/components/sections/CardGrid";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { DetailList } from "@/components/sections/DetailList";
@@ -10,7 +9,7 @@ import { SectionHeader } from "@/components/sections/SectionHeader";
 import { StatList } from "@/components/ui/StatList";
 import { routes } from "@/lib/config/routes";
 import { content } from "@/lib/content";
-import { projectToCard } from "@/lib/content/mappers";
+import { projectImage, projectToCard } from "@/lib/content/mappers";
 import { formatLocation } from "@sdrs/shared/utils/format";
 
 interface ProjectPageProps {
@@ -60,7 +59,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         title={project.title}
         eyebrow={formatLocation(project.location)}
         intro={project.summary}
-        image={project.image}
+        image={projectImage(project)}
         tags={marketNames}
         size="compact"
         crumbs={[
@@ -77,7 +76,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               The project
             </h2>
             <p className="mt-6 text-lg leading-relaxed text-ink-600">
-              <BrandText>{project.description}</BrandText>
+              {project.description}
             </p>
 
             {project.highlights.length > 0 && (

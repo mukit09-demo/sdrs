@@ -1,4 +1,3 @@
-import { BrandText } from "@/components/layout/Logo";
 import { cn } from "@/lib/utils/cn";
 
 export interface QuoteBlockProps {
@@ -37,17 +36,17 @@ export function QuoteBlock({
           isDark ? "text-white" : "text-ink-900",
         )}
       >
-        <BrandText tone={isDark ? "inverse" : "brand"}>{quote}</BrandText>
+        {quote}
       </blockquote>
       <figcaption
         className={cn("mt-6 text-sm", isDark ? "text-white/60" : "text-ink-500")}
       >
         <span className={isDark ? "text-white" : "text-ink-900"}>
-          <BrandText tone={isDark ? "inverse" : "brand"}>{attribution}</BrandText>
+          {attribution}
         </span>
         {detail && (
           <span className="block">
-            <BrandText tone={isDark ? "inverse" : "brand"}>{detail}</BrandText>
+            {detail}
           </span>
         )}
       </figcaption>

@@ -6,6 +6,7 @@ import { careersContent } from "../data/careers";
 import { markets as seedMarkets } from "../data/markets";
 import { articles as seedArticles } from "../data/news";
 import { projects as seedProjects } from "../data/projects";
+import { researchContent } from "../data/research";
 import { services as seedServices } from "../data/services";
 import { contentStorePath } from "../config/content-env";
 import type {
@@ -13,7 +14,9 @@ import type {
   JobOpening,
   Market,
   Project,
+  ResearchProgramme,
   Service,
+  TrainingCourse,
 } from "../types/content";
 import type { Enquiry } from "./repository";
 
@@ -23,8 +26,8 @@ import type { Enquiry } from "./repository";
  * Content the admin can edit lives in a single JSON file (`.data/content.json`
  * by default, gitignored), seeded from `../data` the first time it is read — so
  * a fresh clone renders exactly what it renders today, and an edit survives a
- * restart. Everything the admin does not manage (the home film, About, Research
- * and Contact bundles, digital tools) keeps coming straight from `../data`.
+ * restart. Everything the admin does not manage (the home film, About, Contact,
+ * the Research prose, digital tools) keeps coming straight from `../data`.
  *
  * This needs a writable disk, which `npm run dev` and `npm run start` on a
  * normal Node host have and a read-only serverless filesystem does not. That is
@@ -38,6 +41,9 @@ export interface ContentStore {
   articles: Article[];
   /** `CareersContent.openings`, promoted to a collection of its own so it can be edited. */
   openings: JobOpening[];
+  /** `ResearchContent.programmes` and `.courses`, promoted the same way. */
+  programmes: ResearchProgramme[];
+  courses: TrainingCourse[];
   /**
    * The enquiry inbox. The one key here that is not seeded from `../data` and
    * not editable: it starts empty and grows as the contact form is used.
@@ -60,6 +66,8 @@ function seed(): ContentStore {
     projects: structuredClone(seedProjects),
     articles: structuredClone(seedArticles),
     openings: structuredClone(careersContent.openings),
+    programmes: structuredClone(researchContent.programmes),
+    courses: structuredClone(researchContent.courses),
     enquiries: [],
   };
 }

@@ -8,6 +8,7 @@ import { PageHero } from "@/components/sections/PageHero";
 import { StatList } from "@/components/ui/StatList";
 import { content } from "@/lib/content";
 import { articleToCard, projectToCard } from "@/lib/content/mappers";
+import { homeStats } from "@/lib/content/stats";
 import { routes } from "@/lib/config/routes";
 
 /**
@@ -15,13 +16,22 @@ import { routes } from "@/lib/config/routes";
  * same whether the data is bundled dummy content or the Spring Boot API.
  */
 export default async function HomePage() {
-  const [home, markets, projects, articles, about] = await Promise.all([
+  const [home, markets, services, allProjects, articles, contact] = await Promise.all([
     content.getHomeContent(),
     content.listMarkets(),
-    content.listProjects({ limit: 6 }),
+    content.listServices(),
+    content.listProjects(),
     content.listArticles({ limit: 3 }),
-    content.getAboutContent(),
+    content.getContactContent(),
   ]);
+  // Fetched whole so the stat band can count them; the grid shows the newest six.
+  const projects = allProjects.slice(0, 6);
+  const stats = homeStats({
+    offices: contact.offices,
+    markets,
+    services,
+    projects: allProjects,
+  });
 
   return (
     <>
@@ -44,7 +54,7 @@ We design, research and share knowledge to create places and infrastructure that
       <FilmBand video={home.film} />
 
       <Section tone="muted" spacing="sm">
-        <StatList stats={about.stats} columns={4} />
+        <StatList stats={stats} columns={stats.length === 3 ? 3 : 4} />
       </Section>
 
       <Section>
@@ -60,40 +70,47 @@ We design, research and share knowledge to create places and infrastructure that
         />
       </Section>
 
-      <Section tone="dark">
-        <SectionHeader
-          eyebrow="Projects"
-          title="Work delivered with our clients"
-          description="A selection of the places, systems and structures our teams have helped bring into being."
-          action={{ label: "All projects", href: routes.projects }}
-          tone="dark"
-        />
-        <div className="mt-14">
-          <CardGrid
-            items={projects.map(projectToCard)}
-            columns={3}
-            variant="overlay"
-            leadFeature
+      {projects.length > 0 && (
+        <Section tone="dark">
+          <SectionHeader
+            eyebrow="Projects"
+            title="Work delivered with our clients"
+            description="A selection of the places, systems and structures our teams have helped bring into being."
+            action={{ label: "All projects", href: routes.projects }}
+            tone="dark"
           />
-        </div>
-      </Section>
+          <div className="mt-14">
+            <CardGrid
+              items={projects.map(projectToCard)}
+              columns={3}
+              variant="overlay"
+              leadFeature
+            />
+          </div>
+        </Section>
+      )}
 
-      <Section tone="muted">
-        <SectionHeader
-          eyebrow="News and insight"
-          title="Latest from the firm"
-          action={{ label: "All news", href: routes.news }}
-        />
-        <div className="mt-14">
-          <CardGrid items={articles.map(articleToCard)} columns={3} />
-        </div>
-      </Section>
+      {articles.length > 0 && (
+        <Section tone="muted">
+          <SectionHeader
+            eyebrow="News and insight"
+            title="Latest from the firm"
+            action={{ label: "All news", href: routes.news }}
+          />
+          <div className="mt-14">
+            <CardGrid items={articles.map(articleToCard)} columns={3} />
+          </div>
+        </Section>
+      )}
 
       <CtaBand
         title="Tell us what you are trying to change."
         description="Whether it is a single building or a national programme, our teams will help you frame the problem before designing the answer."
         primaryAction={{ label: "Contact us", href: routes.contact }}
-        image={{ alt: "Engineers reviewing drawings on site", seed: "home-cta" }}
+        image={{
+          alt: "Engineers reviewing drawings on site",
+          seed: "home-cta",
+        }}
       />
     </>
   );

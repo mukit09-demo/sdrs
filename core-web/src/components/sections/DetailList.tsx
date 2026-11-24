@@ -1,4 +1,3 @@
-import { BrandText } from "@/components/layout/Logo";
 import { CheckIcon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils/cn";
 
@@ -58,7 +57,7 @@ export function DetailList({
             </span>
           )}
           <span>
-            <BrandText tone={isDark ? "inverse" : "brand"}>{item}</BrandText>
+            {item}
           </span>
         </li>
       ))}

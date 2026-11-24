@@ -1,6 +1,12 @@
 import type { ResearchContent } from "../types/content";
 
-/** Dummy content. Replace with the Spring Boot `/api/pages/research` response. */
+/**
+ * The research page. Code-edited prose, except `programmes` and `courses`:
+ * those are CMS collections, so this is only their seed — the mock store copies
+ * them on first read, and `011-research-training-seed.sql` was generated from
+ * them. With the backend live they come from `/api/research-programmes` and
+ * `/api/training-courses` instead.
+ */
 export const researchContent: ResearchContent = {
   // Blank lines are paragraph breaks: the hero sets each one as its own block
   // of copy rather than running all four together.
@@ -39,7 +45,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "A specification clause adopted on three live projects",
         "Open dataset of 28- and 56-day strength results",
       ],
-      image: { alt: "Concrete cube samples in a materials laboratory", seed: "research-concrete" },
     },
     {
       slug: "flood-resilient-housing",
@@ -55,7 +60,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Field survey of 620 households after two monsoon seasons",
         "A costed plinth-and-frame detail set, published free to use",
       ],
-      image: { alt: "Raised housing above a flood plain", seed: "research-flood" },
     },
     {
       slug: "operational-carbon-in-use",
@@ -72,7 +76,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Revised internal modelling guidance, now mandatory on our projects",
         "Anonymised metering dataset for all 48 buildings",
       ],
-      image: { alt: "Energy metering dashboard in a plant room", seed: "research-energy" },
     },
     {
       slug: "bamboo-as-a-structural-material",
@@ -85,7 +88,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
       lead: { name: "Rezwana Alam", role: "Senior Structural Engineer" },
       partners: ["Asian Institute of Technology", "INBAR"],
       outputs: ["Bending and shear test programme, 180 specimens completed"],
-      image: { alt: "Engineered bamboo beam under load test", seed: "research-bamboo" },
     },
     {
       slug: "heat-in-informal-settlements",
@@ -101,7 +103,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Continuous monitoring in 90 dwellings across two hot seasons",
         "Interim finding: roof coatings alone under-perform their marketing by half",
       ],
-      image: { alt: "Corrugated roofs of a dense settlement at midday", seed: "research-heat" },
     },
     {
       slug: "pedestrian-first-street-design",
@@ -117,7 +118,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Observed counts at 46 junctions across four cities",
         "An open scoring method for comparing street schemes",
       ],
-      image: { alt: "Busy pedestrian crossing seen from above", seed: "research-streets" },
     },
     {
       slug: "digital-twins-for-asset-maintenance",
@@ -133,7 +133,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Paper at the European Conference on Product and Process Modelling",
         "A decision tool for deciding whether to instrument an asset at all",
       ],
-      image: { alt: "Sensor data overlaid on a plant model", seed: "research-twin" },
     },
     {
       slug: "reuse-of-structural-steel",
@@ -149,7 +148,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "A reclaimed-steel testing protocol, trialled on two demolitions",
         "First reuse of 41 tonnes of reclaimed sections on a live SDRS project",
       ],
-      image: { alt: "Reclaimed steel sections stacked in a yard", seed: "research-steel" },
     },
   ],
 
@@ -169,7 +167,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Report results so that a client can act on them",
       ],
       nextStartsAt: "2026-10-19",
-      image: { alt: "Carbon assessment spreadsheet beside a set of drawings", seed: "course-carbon" },
     },
     {
       slug: "structural-design-for-reuse",
@@ -186,7 +183,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Price the premium honestly against the carbon saved",
       ],
       nextStartsAt: "2026-11-09",
-      image: { alt: "Bolted steel connection detail", seed: "course-reuse" },
     },
     {
       slug: "flood-risk-fundamentals",
@@ -203,7 +199,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Select a resilience strategy suited to the return period",
       ],
       nextStartsAt: "2026-10-05",
-      image: { alt: "Flood mapping on a river catchment", seed: "course-flood" },
     },
     {
       slug: "computational-design-with-python",
@@ -220,7 +215,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Know when a script is the wrong answer",
       ],
       nextStartsAt: "2026-10-12",
-      image: { alt: "Parametric geometry generated from code", seed: "course-python" },
     },
     {
       slug: "passive-cooling-in-hot-humid-climates",
@@ -237,7 +231,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Explain the limits of passive design to a client",
       ],
       nextStartsAt: "2026-11-23",
-      image: { alt: "Shaded courtyard with cross ventilation", seed: "course-cooling" },
     },
     {
       slug: "leading-multidisciplinary-teams",
@@ -254,7 +247,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Give technical feedback across a discipline you do not practise",
       ],
       nextStartsAt: "2026-12-07",
-      image: { alt: "Design team around a table of drawings", seed: "course-leadership" },
     },
     {
       slug: "geotechnical-site-investigation",
@@ -271,7 +263,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Scope a supplementary investigation proportionately",
       ],
       nextStartsAt: "2026-10-26",
-      image: { alt: "Borehole log and soil samples", seed: "course-geotech" },
     },
     {
       slug: "post-occupancy-evaluation",
@@ -288,7 +279,6 @@ We aim to turn knowledge into solutions and learning into impact — contributin
         "Close the loop into the next project's brief",
       ],
       nextStartsAt: "2027-01-18",
-      image: { alt: "Engineer taking readings in an occupied building", seed: "course-poe" },
     },
   ],
 

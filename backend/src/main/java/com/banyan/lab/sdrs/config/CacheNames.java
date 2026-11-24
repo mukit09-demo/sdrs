@@ -17,5 +17,11 @@ public final class CacheNames {
 
     public static final String OPENINGS = "openings";
 
+    public static final String RESEARCH_PROGRAMMES = "research-programmes";
+    public static final String RESEARCH_PROGRAMME = "research-programme";
+
+    public static final String TRAINING_COURSES = "training-courses";
+    public static final String TRAINING_COURSE = "training-course";
+
     private CacheNames() {}
 }

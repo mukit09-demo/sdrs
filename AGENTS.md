@@ -103,15 +103,18 @@ plus a Gradle-managed Spring Boot backend that is *not* a workspace. See
   persists live in `.entity` beside it; the wire types keep a `Dto` suffix so
   an embeddable `Stat` and its `StatDto` can both be named in a mapper.
 - **If the CMS cannot edit it, it does not get a table.** The database holds the
-  five collections registered in `manage-web/src/lib/admin/collections.ts` —
-  markets, services, projects, news, vacancies — plus the enquiry inbox. Page
-  copy, the office directory, people, research programmes, courses and digital
-  tools are code-edited in `packages/shared/data` and served from there by
+  seven collections registered in `manage-web/src/lib/admin/collections.ts` —
+  markets, services, projects, news, vacancies, research programmes and
+  training courses — plus the enquiry inbox. Page copy, the office directory,
+  people and digital tools are code-edited in `packages/shared/data` and served from there by
   *both* repository implementations. Adding a table means adding a collection
   descriptor in the same change, or it is dead weight nothing can write to.
 - **There is no `/api/pages/*`.** `http.repository.ts` answers those from
-  `../data`, which is why it imports them. Careers is the one hybrid: prose from
-  the bundled data, vacancies from `GET /api/jobs`.
+  `../data`, which is why it imports them. Two pages are hybrids: careers takes
+  its prose from the bundled data and its vacancies from `GET /api/jobs`;
+  research and training takes its prose from the bundled data and its
+  programmes and courses from `GET /api/research-programmes` and
+  `GET /api/training-courses`.
 - **An enum whose TypeScript counterpart is a string union implements
   `Labelled`.** The constant goes in the column, the label goes on the wire
   (`PRESS_RELEASE` vs `"Press release"`). Do not add a bare enum for one of

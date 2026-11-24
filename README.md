@@ -133,7 +133,7 @@ by how long each part lives:
 | `api/http.ts` + `content/http.repository.ts` | 359 | permanent — the Spring Boot client |
 | `utils/` | 144 | permanent — small helpers |
 | `content/mock.repository.ts`, `content/store.ts` | ~500 | temporary — goes when the backend lands |
-| `data/` | ~2,200 | **mixed** — the five CMS collections are seed data and go; the page bundles, offices, people, research and digital tools are permanent, because nothing manages them |
+| `data/` | ~2,200 | **mixed** — the seven CMS collections are seed data and go; the page bundles, offices, people, the research prose and digital tools are permanent, because nothing manages them |
 
 So long-term this is the domain contract plus the page copy nobody manages.
 The contract is the part obviously worth sharing: both apps map the same Spring
@@ -355,17 +355,18 @@ only signing in fails.
 
 ### What it manages
 
-The five collections: **Markets**, **Services**, **Projects**, **News** and
-**Vacancies**. Create, edit and delete for each.
+The seven collections: **Markets**, **Services**, **Projects**, **News**,
+**Research** (programmes), **Training** (courses) and **Vacancies**. Create, edit
+and delete for each.
 
 Page copy that is not a list is still edited in code: the home film, About,
-Research and training, Contact us, and the digital tools. Images are referenced by
+the prose on Research and training, Contact us, and the digital tools. Images are referenced by
 URL rather than uploaded — leave the URL blank and the gradient placeholder
 renders, exactly as it does for the bundled content.
 
 ### How it is built
 
-One list page and one form page serve all five collections, driven by the registry
+One list page and one form page serve all seven collections, driven by the registry
 in `manage-web/src/lib/admin/collections.ts`. A descriptor there declares the
 entity's fields, how to list it, how to load it into the form and how to save it;
 the pages deal only in `AdminRow` and `FieldValues` and never see a `Market`. The

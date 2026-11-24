@@ -11,7 +11,7 @@ import { content } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Contact us",
   description:
-    "Send an enquiry to SDRS, or find contact details for our offices across Europe, the Americas, Asia, Australasia, the Middle East and Africa.",
+    "Send an enquiry to SDRS, or find contact details for our offices in Bangladesh, the United Arab Emirates and Nigeria.",
 };
 
 export default async function ContactPage() {
@@ -59,8 +59,8 @@ export default async function ContactPage() {
       <Section id="offices" tone="muted">
         <SectionHeader
           eyebrow="Offices"
-          title="Find your nearest team"
-          description="We work from offices in more than 30 countries. Contact the nearest one directly if you would rather not use the form."
+          title="Our offices"
+          description="Our head office is in Dhaka, with teams in the United Arab Emirates and Nigeria. Contact an office directly if you would rather not use the form."
         />
         <div className="mt-14">
           <OfficeDirectory offices={contact.offices} />

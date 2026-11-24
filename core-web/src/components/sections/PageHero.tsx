@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { BrandText } from "@/components/layout/Logo";
 import { Breadcrumbs, type Crumb } from "@/components/sections/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -133,7 +132,7 @@ export function PageHero({
               : "text-3xl leading-[1.06] md:text-5xl",
           )}
         >
-          <BrandText tone={hasImage ? "inverse" : "brand"}>{title}</BrandText>
+          {title}
         </h1>
 
         {introParagraphs.map((paragraph, index) => (
@@ -146,9 +145,7 @@ export function PageHero({
               hasImage ? "text-white/80" : "text-ink-600",
             )}
           >
-            <BrandText tone={hasImage ? "inverse" : "brand"}>
-              {paragraph}
-            </BrandText>
+            {paragraph}
           </p>
         ))}
 

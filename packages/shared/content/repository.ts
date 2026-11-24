@@ -11,8 +11,10 @@ import type {
   Market,
   Project,
   ResearchContent,
+  ResearchProgramme,
   Service,
   Slug,
+  TrainingCourse,
 } from "../types/content";
 
 export interface ProjectQuery {
@@ -92,6 +94,15 @@ export interface ContentRepository {
   listArticles(query?: ArticleQuery): Promise<ArticleSummary[]>;
   getArticle(slug: Slug): Promise<Article | null>;
 
+  /**
+   * Also reachable as `ResearchContent.programmes` and `.courses`, which is
+   * how `/research-and-training` reads them; these exist for the CMS.
+   */
+  listResearchProgrammes(): Promise<ResearchProgramme[]>;
+  getResearchProgramme(slug: Slug): Promise<ResearchProgramme | null>;
+  listTrainingCourses(): Promise<TrainingCourse[]>;
+  getTrainingCourse(slug: Slug): Promise<TrainingCourse | null>;
+
   getHomeContent(): Promise<HomeContent>;
   getAboutContent(): Promise<AboutContent>;
   getCareersContent(): Promise<CareersContent>;
@@ -122,6 +133,12 @@ export interface ContentAdminRepository extends ContentRepository {
 
   saveArticle(article: Article): Promise<void>;
   deleteArticle(slug: Slug): Promise<void>;
+
+  saveResearchProgramme(programme: ResearchProgramme): Promise<void>;
+  deleteResearchProgramme(slug: Slug): Promise<void>;
+
+  saveTrainingCourse(course: TrainingCourse): Promise<void>;
+  deleteTrainingCourse(slug: Slug): Promise<void>;
 
   /**
    * Vacancies. These are also reachable as `CareersContent.openings`, which is

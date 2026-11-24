@@ -7,25 +7,26 @@ Java 25, Spring Boot 4.1, Postgres, Redis, Gradle. One module, one profile, one
 `application.properties`.
 
 **This database holds only what the CMS manages**: markets, services, projects,
-news and vacancies — the five collections registered in
-`manage-web/src/lib/admin/collections.ts` — plus the enquiry inbox the public
-contact form writes to. 6 entities, 17 tables.
+news, vacancies, research programmes and training courses — the seven
+collections registered in `manage-web/src/lib/admin/collections.ts` — plus the
+enquiry inbox the public contact form writes to. 8 entities, 22 tables.
 
 Everything else the site renders is editorial prose with no CMS screen: the
 home film, the About / Careers / Research / Contact page copy, the office
-directory, leadership and colleague profiles, research programmes, training
-courses and the digital tools list. Those stay in `packages/shared/data` and are
+directory, leadership and colleague profiles, and the digital tools list. Those stay in `packages/shared/data` and are
 served from there by **both** repository implementations, so there is no
 `/api/pages/*` endpoint and no table behind one. Editing them is a code change
 and a deploy — which is what it already was.
 
-The one hybrid is careers: `getCareersContent()` reads the prose from
+Two pages are hybrids. `getCareersContent()` reads the prose from
 `packages/shared/data/careers.ts` and splices in the vacancies from
-`GET /api/jobs`.
+`GET /api/jobs`; `getResearchContent()` does the same with `research.ts` and
+`GET /api/research-programmes` / `GET /api/training-courses`.
 
-**All five collections are served over HTTP**, but only news has seed data:
-the market, service, project and job tables start empty, because only `news.ts`
-has been turned into a seed changeSet.
+**All seven collections are served over HTTP.** News, markets, services,
+research programmes and training courses have seed changeSets (`002`, `008`,
+`011`), generated from `packages/shared/data`; the project and job tables start
+empty.
 
 ## Running it
 

@@ -13,7 +13,6 @@ export const projects: Project[] = [
     summary: "London's newest cross-city railway, and the largest addition to its network in a generation.",
     description:
       "We worked on the Elizabeth line for over two decades, from early route feasibility through to station design, tunnelling and systems integration. The engineering challenge was less the tunnels than the interfaces: threading 42km of new bored tunnel beneath a city whose foundations, sewers and existing tube lines are mapped only approximately, while keeping all of them in service.",
-    image: { alt: "A wide, curved railway station platform", seed: "project-elizabeth-line" },
     stats: [
       { value: "42", unit: "km", label: "Of new twin-bore tunnel" },
       { value: "10", label: "New stations designed" },
@@ -36,7 +35,6 @@ export const projects: Project[] = [
     summary: "A sustainable city within a city, built on the site of Hong Kong's former airport.",
     description:
       "The old Kai Tak runway is being turned into a mixed-use district for 130,000 residents, with a sports park, commercial core and metro connections. Our role spans the masterplan, district cooling, drainage and several individual buildings — including the phasing strategy that lets early plots open while later ones are still under construction.",
-    image: { alt: "A new waterfront district under construction", seed: "project-kai-tak" },
     stats: [
       { value: "320", unit: "ha", label: "Former airport site redeveloped" },
       { value: "130", unit: "k", label: "Residents when fully occupied" },
@@ -59,7 +57,6 @@ export const projects: Project[] = [
     summary: "Revitalising an iconic venue without altering the silhouette that defines it.",
     description:
       "SDRS engineered the original building in the 1960s, and returned to renew the Concert Hall's acoustics, accessibility and stage machinery. Every intervention had to fit within an unchanged heritage shell, which meant new reflectors, a raised stage and a full theatre-systems replacement were installed through existing openings.",
-    image: { alt: "A concert hall interior with timber acoustic reflectors", seed: "project-soh" },
     stats: [
       { value: "1.1", unit: "s", label: "Mid-frequency reverberation time achieved" },
       { value: "18", label: "Petal reflectors installed above the stage" },
@@ -82,7 +79,6 @@ export const projects: Project[] = [
     summary: "Enabling 714MW of offshore wind energy in the southern North Sea.",
     description:
       "We supported consenting, geotechnical interpretation and owner's engineering across the project, from site characterisation through to grid connection. Ground conditions across the array varied enough that a single foundation design would have been wasteful, so we supported a zoned approach instead.",
-    image: { alt: "Offshore wind turbines seen from a service vessel", seed: "project-east-anglia" },
     stats: [
       { value: "714", unit: "MW", label: "Installed generating capacity" },
       { value: "102", label: "Turbines across the array" },
@@ -105,7 +101,6 @@ export const projects: Project[] = [
     summary: "One of the longest cable-stayed spans in the United States.",
     description:
       "A replacement crossing over the Corpus Christi Ship Channel, with a 1,661ft main span giving clearance for the largest vessels calling at the port. We provided independent design review and technical assurance through construction, including re-analysis of the stay system and pylon detailing.",
-    image: { alt: "A cable-stayed bridge under construction", seed: "project-harbor-bridge" },
     stats: [
       { value: "1,661", unit: "ft", label: "Main span length" },
       { value: "538", unit: "ft", label: "Pylon height above the channel" },
@@ -128,7 +123,6 @@ export const projects: Project[] = [
     summary: "A collaboration in digital and stone, completing Gaudí's geometry.",
     description:
       "The remaining towers are built from doubly-curved stone panels that no orthogonal drawing set can describe. We work with the temple's own design office on parametric modelling and structural analysis, translating Gaudí's ruled surfaces into geometry that can be quarried, cut and lifted.",
-    image: { alt: "Stone towers of a basilica under construction", seed: "project-sagrada" },
     stats: [
       { value: "172", unit: "m", label: "Height of the central tower" },
       { value: "1882", label: "Year construction began" },
@@ -151,7 +145,6 @@ export const projects: Project[] = [
     summary: "Helping host cities prepare for seamless operations and a lasting legacy.",
     description:
       "A tournament across three countries and sixteen cities puts most of its pressure on transport and public realm rather than the stadiums. We advised host cities on crowd movement, fan zone planning, transport operations and the legacy use of temporary infrastructure once the tournament ends.",
-    image: { alt: "Crowds outside a floodlit stadium on match day", seed: "project-wc2026" },
     stats: [
       { value: "16", label: "Host cities supported" },
       { value: "104", label: "Matches planned for" },
@@ -174,7 +167,6 @@ export const projects: Project[] = [
     summary: "Extending metro connectivity through dense, low-lying urban ground.",
     description:
       "Stage 3 added six stations through built-up districts with high groundwater and variable ground. We designed station structures and deep excavations using observational methods, adjusting support as monitoring data came in rather than designing for the worst plausible case throughout.",
-    image: { alt: "An underground metro station under construction", seed: "project-tel3" },
     stats: [
       { value: "6", label: "New stations delivered" },
       { value: "13", unit: "km", label: "Of new metro alignment" },
@@ -197,7 +189,6 @@ export const projects: Project[] = [
     summary: "Coastal resilience and waterfront development on the same site.",
     description:
       "A waterfront park and mixed-income neighbourhood designed to flood on purpose. The lower terraces are built to be inundated and recover, protecting the development behind them — an approach validated when the park came through subsequent storm surges with minimal damage.",
-    image: { alt: "A landscaped waterfront park beside a city skyline", seed: "project-hunters-point" },
     stats: [
       { value: "11", unit: "acres", label: "Of resilient waterfront park" },
       { value: "5,000", label: "Mixed-income homes enabled" },
@@ -220,7 +211,6 @@ export const projects: Project[] = [
     summary: "Mapping every hard surface in New York City to target flood investment.",
     description:
       "Cloudburst flooding is driven by how much of a catchment cannot absorb water. We classified impervious surfaces citywide from aerial imagery and machine learning, giving the city a per-parcel dataset to prioritise green infrastructure where it removes the most runoff.",
-    image: { alt: "Aerial view of dense city rooftops and streets", seed: "project-nyc-impervious" },
     stats: [
       { value: "860", unit: "k", label: "Parcels classified" },
       { value: "72", unit: "%", label: "Of the city found to be impervious" },
@@ -243,7 +233,6 @@ export const projects: Project[] = [
     summary: "Restoring flood defences, enhancing biodiversity and managing coastal risk in Wales.",
     description:
       "Existing defences were at the end of their life and the beach was steadily narrowing. The scheme rebuilds the sea wall, recharges the beach and adds intertidal habitat, designed around sea level rise through to 2120 rather than the current shoreline.",
-    image: { alt: "A rebuilt coastal promenade and sea wall", seed: "project-porthcawl" },
     stats: [
       { value: "1.2", unit: "km", label: "Of defences renewed" },
       { value: "580", label: "Properties protected" },
@@ -266,7 +255,6 @@ export const projects: Project[] = [
     summary: "The company's largest and greenest production facility in Europe.",
     description:
       "A greenfield snack production facility designed to run on renewable electricity with heat recovery across the process. We led building services, utilities and sustainability certification, with the energy strategy fixed before the process layout was frozen so that recovery opportunities were not designed out.",
-    image: { alt: "Interior of a large modern food production facility", seed: "project-pepsico" },
     stats: [
       { value: "100", unit: "%", label: "Renewable electricity supply" },
       { value: "40", unit: "%", label: "Process heat recovered and reused" },
@@ -289,7 +277,6 @@ export const projects: Project[] = [
     summary: "Meeting the highest standards of data centre reliability and energy efficiency.",
     description:
       "A high-density colocation facility on a constrained urban site, where vertical stacking rather than a campus layout drove the cooling and power design. We delivered MEP design, resilience analysis and commissioning management for a facility serving financial services tenants with no tolerance for downtime.",
-    image: { alt: "A data centre cold aisle between server racks", seed: "project-ntt-fdc2" },
     stats: [
       { value: "1.25", label: "Design PUE on a constrained urban site" },
       { value: "2N", label: "Electrical redundancy topology" },
@@ -312,7 +299,6 @@ export const projects: Project[] = [
     summary: "The country's first hillside solar energy farm.",
     description:
       "Flat land in the region is farmed, so the site is a slope — which makes erosion control, access roads and typhoon wind loading the governing constraints rather than panel layout. We advised on geotechnics, drainage and resilience for a terrain no standard mounting system is designed for.",
-    image: { alt: "Solar panels following a terraced hillside", seed: "project-cayanga" },
     stats: [
       { value: "63", unit: "MW", label: "Installed capacity" },
       { value: "18", unit: "°", label: "Maximum slope built on" },
@@ -335,7 +321,6 @@ export const projects: Project[] = [
     summary: "Reconstructing hope in a safer and more resilient Peru after the 2017 El Niño floods.",
     description:
       "A government-to-government programme rebuilding schools, health centres and flood defences damaged by the 2017 floods. The point of 'with changes' is that nothing was rebuilt to its previous standard — assets were relocated or redesigned where the original siting was the reason they failed.",
-    image: { alt: "A newly rebuilt school building in a rural setting", seed: "project-peru" },
     stats: [
       { value: "74", label: "Reconstruction projects delivered" },
       { value: "1.5", unit: "m", label: "People benefiting from rebuilt assets" },
@@ -358,7 +343,6 @@ export const projects: Project[] = [
     summary: "Planning a new capital city on a forested site, without clearing it.",
     description:
       "Building a capital from nothing raises an uncomfortable question: how do you add a city to a rainforest catchment without degrading it? We advised on the spatial framework, water balance and transport structure, with development intensity capped by what the catchment can absorb.",
-    image: { alt: "A planned city framed by dense forest", seed: "project-nusantara" },
     stats: [
       { value: "65", unit: "%", label: "Of the site retained as green cover" },
       { value: "1.9", unit: "m", label: "Projected population by 2045" },
@@ -381,7 +365,6 @@ export const projects: Project[] = [
     summary: "A multi-purpose arena engineered for sport, concerts and everything between.",
     description:
       "A 16,000-seat venue built to switch between ice sports, basketball and amplified music within a day. The acoustic and structural briefs pull in opposite directions — a room that sounds good amplified wants absorption a sports hall does not — so the seating and ceiling systems are reconfigurable.",
-    image: { alt: "An arena roof structure seen from the seating tiers", seed: "project-arena-milano" },
     stats: [
       { value: "16", unit: "k", label: "Seats at full capacity" },
       { value: "8", unit: "hrs", label: "Changeover between event modes" },
@@ -404,7 +387,6 @@ export const projects: Project[] = [
     summary: "A commercial workplace built around reuse of the existing frame.",
     description:
       "The cheapest carbon is the carbon already spent. We assessed the existing structure, found enough residual capacity to keep the frame and cores, and designed the extension and services around what was retained — cutting embodied carbon well below a new-build equivalent.",
-    image: { alt: "A refurbished office building facade", seed: "project-ws2" },
     stats: [
       { value: "62", unit: "%", label: "Of existing structure retained" },
       { value: "45", unit: "%", label: "Embodied carbon saved against new build" },
@@ -427,7 +409,6 @@ export const projects: Project[] = [
     summary: "Replacing one of North America's busiest crossings, in a Montreal winter.",
     description:
       "The original bridge was deteriorating faster than repairs could keep up. The replacement corridor was delivered on an accelerated programme where the binding constraint was the construction season, so segment fabrication and erection were sequenced around weather windows.",
-    image: { alt: "A cable-stayed bridge crossing a wide river", seed: "project-champlain" },
     stats: [
       { value: "3.4", unit: "km", label: "Corridor length" },
       { value: "160", unit: "k", label: "Daily vehicle crossings" },
@@ -450,7 +431,6 @@ export const projects: Project[] = [
     summary: "A full-scope emissions baseline for an airport planning its transition.",
     description:
       "Airport decarbonisation debates usually stall on scope boundaries. We built a defensible baseline across scopes 1, 2 and 3, including surface access and tenant operations, then modelled which interventions actually move the total rather than shifting it between categories.",
-    image: { alt: "An airport terminal pier at dusk", seed: "project-gatwick" },
     stats: [
       { value: "3", label: "Emissions scopes fully baselined" },
       { value: "2030", label: "Net zero target for scopes 1 and 2" },

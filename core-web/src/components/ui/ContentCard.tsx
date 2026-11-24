@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BrandText } from "@/components/layout/Logo";
 import { ArrowRightIcon } from "@/components/ui/Icon";
 import { LoopingVideo } from "@/components/ui/LoopingVideo";
 import { Media } from "@/components/ui/Media";
@@ -64,11 +63,11 @@ export function ContentCard({
               featured ? "text-2xl md:text-3xl" : "text-lg md:text-xl",
             )}
           >
-            <BrandText>{item.title}</BrandText>
+            {item.title}
           </h3>
           {item.summary && (
             <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              <BrandText>{item.summary}</BrandText>
+              {item.summary}
             </p>
           )}
           <CardMeta meta={item.meta} />
@@ -103,11 +102,11 @@ export function ContentCard({
               featured ? "text-3xl md:text-4xl" : "text-xl md:text-2xl",
             )}
           >
-            <BrandText tone="inverse">{item.title}</BrandText>
+            {item.title}
           </h3>
           {item.summary && (
             <p className="mt-3 max-w-xl text-sm text-white/85 md:text-base">
-              <BrandText tone="inverse">{item.summary}</BrandText>
+              {item.summary}
             </p>
           )}
           <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-white">
@@ -139,11 +138,11 @@ export function ContentCard({
             featured ? "text-2xl md:text-3xl" : "text-lg md:text-xl",
           )}
         >
-          <BrandText>{item.title}</BrandText>
+          {item.title}
         </h3>
         {item.summary && (
           <p className="mt-3 text-sm leading-relaxed text-ink-600">
-            <BrandText>{item.summary}</BrandText>
+            {item.summary}
           </p>
         )}
         <CardMeta meta={item.meta} />

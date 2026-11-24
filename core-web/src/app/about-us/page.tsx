@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { BrandText } from "@/components/layout/Logo";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { PageHero } from "@/components/sections/PageHero";
 import { PersonGrid } from "@/components/sections/PersonGrid";
@@ -17,7 +16,7 @@ import { content } from "@/lib/content";
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "SDRS is owned in trust on behalf of its members. Our history, values, leadership and the commitments that shape our work.",
+    "Shawkat Design and Research Studio is a structural engineering practice in Dhaka and Dubai. Our founding, values, leadership and how we work.",
 };
 
 export default async function AboutPage() {
@@ -26,10 +25,10 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
-        title="Owned in trust, on behalf of our people"
+        title="A new studio, built on long experience"
         eyebrow="About us"
         intro={about.intro}
-        image={{ alt: "Members of the firm in a design review", seed: "about-hero" }}
+        image={{ alt: "Engineers in a structural design review", seed: "about-hero" }}
         crumbs={[{ label: "Home", href: routes.home }, { label: "About us" }]}
       />
 
@@ -70,8 +69,8 @@ export default async function AboutPage() {
       <Section tone="muted">
         <SectionHeader
           eyebrow="History"
-          title={`From ${siteConfig.foundedYear} to today`}
-          description="A few of the moments that shaped the firm we are now."
+          title={`Founded in ${siteConfig.foundedYear}`}
+          description="Where the practice began, and the idea it was built on."
         />
         <div className="mt-14">
           <Timeline milestones={about.milestones} />
@@ -90,9 +89,9 @@ export default async function AboutPage() {
 
       <Section tone="muted">
         <SectionHeader
-          eyebrow="Commitments"
-          title="Where we are pushing hardest"
-          description="Programmes we fund and report on publicly, because they only work if they are measured."
+          eyebrow="How we work"
+          title="Beyond the design itself"
+          description="What else the studio offers, alongside structural design and supervision."
         />
         <ul className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {about.initiatives.map((initiative, index) => (
@@ -100,10 +99,10 @@ export default async function AboutPage() {
               <Reveal delay={Math.min(index, 3) * 80} className="flex w-full">
                 <article className="flex w-full flex-col border-t-2 border-brand-500 bg-white p-6">
                   <h3 className="text-lg font-medium text-ink-900">
-                    <BrandText>{initiative.title}</BrandText>
+                    {initiative.title}
                   </h3>
                   <p className="mt-3 flex-1 leading-relaxed text-ink-600">
-                    <BrandText>{initiative.description}</BrandText>
+                    {initiative.description}
                   </p>
                   <Button
                     href={initiative.href}
@@ -111,7 +110,7 @@ export default async function AboutPage() {
                     icon="arrow"
                     className="mt-6 self-start"
                   >
-                    <BrandText>{initiative.ctaLabel}</BrandText>
+                    {initiative.ctaLabel}
                   </Button>
                 </article>
               </Reveal>
@@ -121,8 +120,8 @@ export default async function AboutPage() {
       </Section>
 
       <CtaBand
-        title="Join a firm that answers to its own people."
-        description="Ownership in trust means our members decide what we take on, and what we do with the proceeds."
+        title="Have a structure that needs an engineer?"
+        description="From a new tower to a repair or a second opinion on someone else's design, tell us what you are working on."
         primaryAction={{ label: "Contact us", href: routes.contact }}
       />
     </>

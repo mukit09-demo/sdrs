@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { BrandText } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 
@@ -69,7 +68,7 @@ export function SectionHeader({
 
         <div className={cn("mt-3", row)}>
           <Heading className={cn(headingClass, "max-w-3xl")}>
-            <BrandText tone={isDark ? "inverse" : "brand"}>{title}</BrandText>
+            {title}
           </Heading>
           {actionButton}
         </div>
@@ -77,9 +76,7 @@ export function SectionHeader({
         <div className={cn("mt-5", row)}>
           {description && (
             <p className={cn(descriptionClass, "max-w-3xl")}>
-              <BrandText tone={isDark ? "inverse" : "brand"}>
-                {description}
-              </BrandText>
+              {description}
             </p>
           )}
           <div className="shrink-0 self-start md:self-auto">{aside}</div>
@@ -98,13 +95,11 @@ export function SectionHeader({
       <div className="max-w-3xl">
         {eyebrow && <p className={eyebrowClass}>{eyebrow}</p>}
         <Heading className={cn("mt-3", headingClass)}>
-          <BrandText tone={isDark ? "inverse" : "brand"}>{title}</BrandText>
+          {title}
         </Heading>
         {description && (
           <p className={cn("mt-5", descriptionClass)}>
-            <BrandText tone={isDark ? "inverse" : "brand"}>
-              {description}
-            </BrandText>
+            {description}
           </p>
         )}
       </div>

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BrandText } from "@/components/layout/Logo";
 import { cn } from "@/lib/utils/cn";
 
 export interface Crumb {
@@ -39,18 +38,14 @@ export function Breadcrumbs({ crumbs, tone = "light", className }: BreadcrumbsPr
                     isDark ? "hover:text-white" : "hover:text-ink-900",
                   )}
                 >
-                  <BrandText tone={isDark ? "inverse" : "brand"}>
-                    {crumb.label}
-                  </BrandText>
+                  {crumb.label}
                 </Link>
               ) : (
                 <span
                   aria-current={isLast ? "page" : undefined}
                   className={isDark ? "text-white" : "text-ink-900"}
                 >
-                  <BrandText tone={isDark ? "inverse" : "brand"}>
-                    {crumb.label}
-                  </BrandText>
+                  {crumb.label}
                 </span>
               )}
               {!isLast && <span aria-hidden="true">/</span>}

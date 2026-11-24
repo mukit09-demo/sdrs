@@ -55,6 +55,43 @@ export function marketToCard(market: Market): CardItem {
   };
 }
 
+/**
+ * Services, projects, programmes and courses store only their image's URL, like
+ * articles: the description is the name or title and the placeholder is seeded
+ * from the slug.
+ */
+export function serviceImage(service: Service): MediaImage {
+  return {
+    alt: service.name,
+    seed: service.slug,
+    ...(service.imageUrl ? { url: service.imageUrl } : {}),
+  };
+}
+
+export function projectImage(project: Project): MediaImage {
+  return {
+    alt: project.title,
+    seed: project.slug,
+    ...(project.imageUrl ? { url: project.imageUrl } : {}),
+  };
+}
+
+export function researchProgrammeImage(programme: ResearchProgramme): MediaImage {
+  return {
+    alt: programme.title,
+    seed: programme.slug,
+    ...(programme.imageUrl ? { url: programme.imageUrl } : {}),
+  };
+}
+
+export function trainingCourseImage(course: TrainingCourse): MediaImage {
+  return {
+    alt: course.title,
+    seed: course.slug,
+    ...(course.imageUrl ? { url: course.imageUrl } : {}),
+  };
+}
+
 export function serviceToCard(service: Service): CardItem {
   return {
     id: service.slug,
@@ -62,7 +99,7 @@ export function serviceToCard(service: Service): CardItem {
     title: service.name,
     eyebrow: service.category,
     summary: service.tagline,
-    image: service.image,
+    image: serviceImage(service),
     tags: [service.category, ...service.relatedMarketSlugs],
   };
 }
@@ -74,7 +111,7 @@ export function projectToCard(project: Project): CardItem {
     title: project.title,
     eyebrow: formatLocation(project.location),
     summary: project.summary,
-    image: project.image,
+    image: projectImage(project),
     meta: [String(project.year)],
     tags: [...project.marketSlugs, ...project.serviceSlugs],
   };
@@ -116,7 +153,7 @@ export function researchProgrammeToCard(programme: ResearchProgramme): CardItem 
     title: programme.title,
     eyebrow: programme.status,
     summary: programme.summary,
-    image: programme.image,
+    image: researchProgrammeImage(programme),
     meta: [programme.theme, `Since ${programme.startedYear}`],
     tags: [programme.theme, programme.status],
   };
@@ -130,7 +167,7 @@ export function trainingCourseToCard(course: TrainingCourse): CardItem {
     title: course.title,
     eyebrow: course.discipline,
     summary: course.summary,
-    image: course.image,
+    image: trainingCourseImage(course),
     meta: [
       course.format,
       course.duration,

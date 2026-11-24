@@ -16,7 +16,7 @@ const legalName = "Shawkat Design and Research Studio";
 
 /**
  * The strapline from the verb onwards. Held separately because the footer opens
- * the sentence with the wordmark in place of the name and then carries on in
+ * the sentence with "SDRS" in place of the full name and then carries on in
  * words — `tagline` puts the name back for everywhere it has to be spelled out.
  */
 const taglinePredicate =
@@ -30,8 +30,7 @@ export const siteConfig = {
   /** The whole strapline — the metadata description fallback. */
   tagline: `${legalName} ${taglinePredicate}`,
   url: env.siteUrl,
-  /** Placeholder, inherited with the sample history in `@sdrs/shared/data/about`. */
-  foundedYear: 1946,
+  foundedYear: 2026,
 } as const;
 
 /** Main sections — rendered prominently in the header. */

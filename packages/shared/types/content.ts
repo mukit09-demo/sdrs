@@ -72,7 +72,8 @@ export interface Service {
   category: ServiceCategory;
   tagline: string;
   description: string;
-  image: MediaImage;
+  /** On S3. Absent renders the gradient placeholder, seeded from the slug. */
+  imageUrl?: string;
   /** What the service actually covers — the specialisms inside it. */
   capabilities: string[];
   relatedMarketSlugs: Slug[];
@@ -101,7 +102,8 @@ export interface Project {
   serviceSlugs: Slug[];
   summary: string;
   description: string;
-  image: MediaImage;
+  /** On S3. Absent renders the gradient placeholder, seeded from the slug. */
+  imageUrl?: string;
   stats: Stat[];
   highlights: string[];
 }
@@ -163,9 +165,15 @@ export type ArticleSummary = Omit<Article, "body">;
 export interface Person {
   id: string;
   name: string;
+  /** Post-nominal letters, set small under the name. */
+  postNominals?: string;
   role: string;
   location: string;
-  quote: string;
+  /** Licences and specialisms, one short line each. */
+  credentials?: string[];
+  quote?: string;
+  /** Absolute URL of the person's own site, linked from their card. */
+  website?: string;
   image: MediaImage;
 }
 
@@ -304,7 +312,8 @@ export interface ResearchProgramme {
   partners: string[];
   /** What the programme has produced so far. */
   outputs: string[];
-  image: MediaImage;
+  /** On S3. Absent renders the gradient placeholder, seeded from the slug. */
+  imageUrl?: string;
 }
 
 export type TrainingFormat = "In person" | "Online" | "Hybrid";
@@ -323,7 +332,8 @@ export interface TrainingCourse {
   outcomes: string[];
   /** ISO-8601 date (`YYYY-MM-DD`) the next cohort starts. */
   nextStartsAt: string;
-  image: MediaImage;
+  /** On S3. Absent renders the gradient placeholder, seeded from the slug. */
+  imageUrl?: string;
 }
 
 export interface Publication {
@@ -352,22 +362,18 @@ export interface ResearchContent {
   };
 }
 
-export type OfficeRegion =
-  | "Americas"
-  | "Europe"
-  | "Middle East and Africa"
-  | "East Asia"
-  | "Australasia";
-
 export interface Office {
   id: string;
-  city: string;
   country: string;
-  region: OfficeRegion;
-  addressLines: string[];
-  phone: string;
-  email: string;
-  /** Marked as the region's primary contact point. */
+  /** Omitted while the office's city is still being decided. */
+  city?: string;
+  /**
+   * Omit while the address is undecided. The directory then says so instead of
+   * rendering a blank, and points the visitor at whatever contact route exists.
+   */
+  addressLines?: string[];
+  phone?: string;
+  email?: string;
   isHeadquarters?: boolean;
 }
 

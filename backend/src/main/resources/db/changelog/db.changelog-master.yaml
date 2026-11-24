@@ -28,3 +28,18 @@ databaseChangeLog:
   - include:
       file: "changes/007-enquiry.yaml"
       relativeToChangelogFile: true
+  - include:
+      file: "changes/008-market-service-seed.sql"
+      relativeToChangelogFile: true
+  - include:
+      file: "changes/009-research-programme.yaml"
+      relativeToChangelogFile: true
+  - include:
+      file: "changes/010-training-course.yaml"
+      relativeToChangelogFile: true
+  - include:
+      file: "changes/011-research-training-seed.sql"
+      relativeToChangelogFile: true
+  - include:
+      file: "changes/012-remove-news-seed.sql"
+      relativeToChangelogFile: true

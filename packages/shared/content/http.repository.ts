@@ -13,7 +13,10 @@ import type {
   JobOpeningDraft,
   Market,
   Project,
+  ResearchContent,
+  ResearchProgramme,
   Service,
+  TrainingCourse,
 } from "../types/content";
 import type {
   ArticleQuery,
@@ -29,9 +32,9 @@ import type {
  * `NEXT_PUBLIC_CONTENT_SOURCE=api`.
  *
  * **Not everything goes over HTTP.** The backend persists only what the CMS
- * manages — markets, services, projects, news and vacancies — plus the enquiry
- * inbox. The page bundles (home, about, careers, research, contact) and the
- * digital tools list are editorial prose with no screen in `manage-web` and no
+ * manages — markets, services, projects, news, vacancies, research programmes
+ * and training courses — plus the enquiry inbox. The page bundles (home, about,
+ * careers, research, contact) and the digital tools list are editorial prose with no screen in `manage-web` and no
  * table in the database, so they are served from `../data` here exactly as the
  * mock repository serves them. Editing them is a code change and a deploy,
  * which is what they were already.
@@ -53,12 +56,18 @@ import type {
  *   GET  /api/articles/{slug}         → Article
  *   GET  /api/jobs                    → JobOpening[]  (candidate-facing:
  *                                       status Open, deadline not passed)
+ *   GET  /api/research-programmes     → ResearchProgramme[]
+ *   GET  /api/research-programmes/{slug}
+ *                                     → ResearchProgramme
+ *   GET  /api/training-courses        → TrainingCourse[]
+ *   GET  /api/training-courses/{slug} → TrainingCourse
  *   POST /api/enquiries               → EnquiryResult
  *
  * Served from `../data`, no endpoint: `/pages/*` and `/digital-tools`.
  *
  * Writes, called only from the admin area. `{collection}` is one of `markets`,
- * `services`, `projects`, `articles` or `jobs`:
+ * `services`, `projects`, `articles`, `research-programmes`,
+ * `training-courses` or `jobs`:
  *
  * The admin *reads* sit under `/api/admin/` because every other GET is public:
  * the candidate-facing `/api/jobs` shows openings only, and a draft vacancy
@@ -131,6 +140,24 @@ export const httpRepository: ContentAdminRepository = {
     return apiRequestOrNull<Article>(`/articles/${encodeURIComponent(slug)}`);
   },
 
+  listResearchProgrammes() {
+    return apiRequest<ResearchProgramme[]>("/research-programmes");
+  },
+
+  getResearchProgramme(slug) {
+    return apiRequestOrNull<ResearchProgramme>(
+      `/research-programmes/${encodeURIComponent(slug)}`,
+    );
+  },
+
+  listTrainingCourses() {
+    return apiRequest<TrainingCourse[]>("/training-courses");
+  },
+
+  getTrainingCourse(slug) {
+    return apiRequestOrNull<TrainingCourse>(`/training-courses/${encodeURIComponent(slug)}`);
+  },
+
   // Every job, whatever its status — the CMS listing, hence the admin path.
   listJobOpenings() {
     return apiRequest<JobOpening[]>("/admin/jobs");
@@ -155,7 +182,7 @@ export const httpRepository: ContentAdminRepository = {
   },
 
   /**
-   * The one hybrid. Everything but the vacancies is code-edited; the vacancies
+   * One of two hybrids. Everything but the vacancies is code-edited; the vacancies
    * are the part the CMS manages, so they come from the backend and are spliced
    * in here — the same shape `mock.repository.ts` assembles from its store.
    */
@@ -168,8 +195,16 @@ export const httpRepository: ContentAdminRepository = {
     };
   },
 
-  async getResearchContent() {
-    return researchContent;
+  /**
+   * The second hybrid, built like careers: the prose is code-edited, and the
+   * programmes and courses are CMS collections, so they come from the backend.
+   */
+  async getResearchContent(): Promise<ResearchContent> {
+    const [programmes, courses] = await Promise.all([
+      apiRequest<ResearchProgramme[]>("/research-programmes"),
+      apiRequest<TrainingCourse[]>("/training-courses"),
+    ]);
+    return { ...researchContent, programmes, courses };
   },
 
   async getContactContent() {
@@ -227,6 +262,22 @@ export const httpRepository: ContentAdminRepository = {
 
   deleteArticle(slug) {
     return remove("articles", slug);
+  },
+
+  saveResearchProgramme(programme) {
+    return upsert("research-programmes", programme.slug, programme);
+  },
+
+  deleteResearchProgramme(slug) {
+    return remove("research-programmes", slug);
+  },
+
+  saveTrainingCourse(course) {
+    return upsert("training-courses", course.slug, course);
+  },
+
+  deleteTrainingCourse(slug) {
+    return remove("training-courses", slug);
   },
 
   /**

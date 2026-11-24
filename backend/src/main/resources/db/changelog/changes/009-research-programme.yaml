@@ -1,0 +1,179 @@
+# Research programmes, listed on /research-and-training. The rest of that page
+# — intro, stats, process, publications, partners, the director's quote — is
+# code-edited in packages/shared/data/research.ts and has no table.
+# The lead is an @Embeddable (ResearchLead) flattened into lead_name and
+# lead_role, the way a project's location is.
+
+databaseChangeLog:
+  - changeSet:
+      id: "009-00-create-research-programme-sequence"
+      author: "mukit09"
+      comment: >-
+        increment by 1 must match allocationSize = 1 on the entity's
+        @SequenceGenerator, as for every other sequence here.
+      changes:
+        - createSequence:
+            sequenceName: "research_programme_id_seq"
+            startValue: 1
+            incrementBy: 1
+            cycle: false
+  - changeSet:
+      id: "009-01-create-research-programme"
+      author: "mukit09"
+      changes:
+        - createTable:
+            tableName: "research_programme"
+            columns:
+              - column:
+                  name: "id"
+                  type: "bigint"
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: "pk_research_programme"
+                    nullable: false
+              - column:
+                  name: "slug"
+                  type: "varchar(160)"
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: "uk_research_programme_slug"
+              - column:
+                  name: "title"
+                  type: "varchar(200)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "theme"
+                  type: "varchar(40)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "status"
+                  type: "varchar(40)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "summary"
+                  type: "varchar(2000)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "started_year"
+                  type: "int"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "lead_name"
+                  type: "varchar(160)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "lead_role"
+                  type: "varchar(160)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "image_url"
+                  type: "varchar(600)"
+              - column:
+                  name: "created_at"
+                  type: "timestamp with time zone"
+                  defaultValueComputed: "now()"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "updated_at"
+                  type: "timestamp with time zone"
+                  defaultValueComputed: "now()"
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: "009-02-create-research-programme-partner"
+      author: "mukit09"
+      changes:
+        - createTable:
+            tableName: "research_programme_partner"
+            columns:
+              - column:
+                  name: "programme_id"
+                  type: "bigint"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "position"
+                  type: "int"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "partner"
+                  type: "varchar(300)"
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: "research_programme_partner"
+            columnNames: "programme_id, position"
+            constraintName: "pk_research_programme_partner"
+        - addForeignKeyConstraint:
+            baseTableName: "research_programme_partner"
+            baseColumnNames: "programme_id"
+            referencedTableName: "research_programme"
+            referencedColumnNames: "id"
+            constraintName: "fk_research_programme_partner_owner"
+            onDelete: "CASCADE"
+  - changeSet:
+      id: "009-03-create-research-programme-output"
+      author: "mukit09"
+      changes:
+        - createTable:
+            tableName: "research_programme_output"
+            columns:
+              - column:
+                  name: "programme_id"
+                  type: "bigint"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "position"
+                  type: "int"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "output"
+                  type: "varchar(400)"
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: "research_programme_output"
+            columnNames: "programme_id, position"
+            constraintName: "pk_research_programme_output"
+        - addForeignKeyConstraint:
+            baseTableName: "research_programme_output"
+            baseColumnNames: "programme_id"
+            referencedTableName: "research_programme"
+            referencedColumnNames: "id"
+            constraintName: "fk_research_programme_output_owner"
+            onDelete: "CASCADE"
+  - changeSet:
+      id: "009-04-research-programme-check-constraints"
+      author: "mukit09"
+      comment: >-
+        theme and status hold the constants of ResearchTheme and ResearchStatus,
+        not their labels — FIELD_TRIAL in the column, "Field trial" on the wire.
+        A value outside them, written behind the API's back, would otherwise make
+        Hibernate fail to load every list that row is in.
+      changes:
+        - sql:
+            sql: |-
+              alter table research_programme
+                  add constraint research_programme_theme_known
+                  check (theme in ('CLIMATE_AND_CARBON', 'MATERIALS', 'RESILIENCE', 'MOBILITY', 'DIGITAL_AND_DATA'));
+
+              alter table research_programme
+                  add constraint research_programme_status_known
+                  check (status in ('ACTIVE', 'FIELD_TRIAL', 'PUBLISHED'));
+      rollback:
+        - sql:
+            sql: |-
+              alter table research_programme drop constraint research_programme_status_known;
+              alter table research_programme drop constraint research_programme_theme_known;

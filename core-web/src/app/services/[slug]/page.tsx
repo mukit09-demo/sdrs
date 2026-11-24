@@ -8,7 +8,7 @@ import { Section } from "@/components/sections/Section";
 import { SectionHeader } from "@/components/sections/SectionHeader";
 import { routes } from "@/lib/config/routes";
 import { content } from "@/lib/content";
-import { marketToCard, projectToCard } from "@/lib/content/mappers";
+import { marketToCard, projectToCard, serviceImage } from "@/lib/content/mappers";
 
 interface ServicePageProps {
   params: Promise<{ slug: string }>;
@@ -49,7 +49,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
         title={service.name}
         eyebrow={service.category}
         intro={service.tagline}
-        image={service.image}
+        image={serviceImage(service)}
         size="compact"
         crumbs={[
           { label: "Home", href: routes.home },

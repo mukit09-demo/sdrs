@@ -15,10 +15,6 @@ export const services: Service[] = [
     tagline: "Frames that stand up to height, wind and the ground they sit on",
     description:
       "Tall and supertall buildings, long spans and the lateral systems that make them possible, in reinforced concrete, steel and composite construction. Seismic and wind behaviour drive the scheme on most of this work, so analysis runs alongside the design rather than after it.",
-    image: {
-      alt: "Steel and concrete frame of a tower under construction",
-      seed: "service-structural",
-    },
     capabilities: [
       "Tall and supertall buildings",
       "Reinforced concrete, steel and composite structures",
@@ -41,10 +37,6 @@ export const services: Service[] = [
     tagline: "The networks and site works everything else depends on",
     description:
       "Roads, rail and transit, bridges and special structures, and the utilities, drainage and site development that have to be resolved before any of it can be built. Much of the value is in sequencing: what gets diverted, when, and what stays in service while it happens.",
-    image: {
-      alt: "A highway interchange and rail corridor from above",
-      seed: "service-civil",
-    },
     capabilities: [
       "Roads and highways",
       "Rail and transit infrastructure",
@@ -67,10 +59,6 @@ export const services: Service[] = [
     tagline: "What the ground will actually carry, and how to prove it",
     description:
       "Ground investigation and the interpretation that turns it into a design basis, then the foundations, piling, improvement and temporary works that follow from it. Soil–structure interaction is modelled with the superstructure, because the two sets of assumptions have to agree.",
-    image: {
-      alt: "A piling rig working on a city site",
-      seed: "service-geotechnics",
-    },
     capabilities: [
       "Ground investigation and interpretation",
       "Shallow and deep foundations",
@@ -93,10 +81,6 @@ export const services: Service[] = [
     tagline: "One design, coordinated across every discipline that touches it",
     description:
       "Architectural design carried out inside the engineering team rather than alongside it, so the façade, the envelope and the structure are settled together. The test is constructability: a detail that cannot be built on site is not a resolved detail.",
-    image: {
-      alt: "A unitised façade being set against a finished frame",
-      seed: "service-envelope",
-    },
     capabilities: [
       "Architectural design",
       "Multidisciplinary coordination",
@@ -118,10 +102,6 @@ export const services: Service[] = [
     tagline: "The systems that decide what a building costs to run",
     description:
       "Mechanical, electrical, plumbing and public health design, with fire and life safety engineered as part of the same scheme. Energy performance is a design input here, not a report produced at the end to describe what was already drawn.",
-    image: {
-      alt: "Plant room pipework and distribution boards",
-      seed: "service-mep",
-    },
     capabilities: [
       "Mechanical systems",
       "Electrical engineering",
@@ -143,10 +123,6 @@ export const services: Service[] = [
     tagline: "Working out what a standing building can still be asked to do",
     description:
       "Assessment of existing structures, then the rehabilitation that follows: concrete and steel repair, RC and steel jacketing, CFRP strengthening and seismic upgrade. Change of use is the common trigger, and the answer is usually cheaper and lower-carbon than replacement.",
-    image: {
-      alt: "A concrete frame being strengthened with fibre wrap",
-      seed: "service-retrofit",
-    },
     capabilities: [
       "Existing-building assessment",
       "Concrete and steel rehabilitation",
@@ -169,10 +145,6 @@ export const services: Service[] = [
     tagline: "Models that coordinate the work, not just describe it",
     description:
       "BIM, computational design and structural modelling run as the delivery method for a project rather than a parallel exercise. Parametric and automated workflows are built where a decision has to be taken hundreds of times and the geometry is the only thing that changes.",
-    image: {
-      alt: "A federated building model on screen with clash results",
-      seed: "service-digital",
-    },
     capabilities: [
       "BIM",
       "Computational design",
@@ -195,10 +167,6 @@ export const services: Service[] = [
     tagline: "Lower carbon now, and still standing under the next climate",
     description:
       "Sustainable design and climate resilience treated as one brief: low-carbon structural schemes, material efficiency, energy and resource optimisation, and adaptation for the conditions an asset will actually see. Decisions are reported with the numbers behind them, including the ones that do not flatter the scheme.",
-    image: {
-      alt: "A green roof above a city block at dusk",
-      seed: "service-sustain",
-    },
     capabilities: [
       "Sustainable design",
       "Climate resilience",
@@ -222,10 +190,6 @@ export const services: Service[] = [
     tagline: "A second opinion with the authority to change the scheme",
     description:
       "Design management, technical due diligence, value engineering, peer and constructability review, and the construction engineering support that keeps a site moving. We are explicit about which findings are risks to price and which are reasons to stop.",
-    image: {
-      alt: "Engineers reviewing drawings in a site office",
-      seed: "service-advisory",
-    },
     capabilities: [
       "Design management",
       "Technical due diligence",
@@ -249,10 +213,6 @@ export const services: Service[] = [
     tagline: "Answering the questions a project raises, then teaching the answer",
     description:
       "Applied engineering research and advanced structural studies, run with the universities and institutes we publish alongside. Emerging materials and methods are trialled on live work, written up, and taught back to our own teams and to our clients — including the attempts that failed.",
-    image: {
-      alt: "A researcher recording results beside a test rig",
-      seed: "service-training",
-    },
     capabilities: [
       "Applied engineering research",
       "Advanced structural studies",
