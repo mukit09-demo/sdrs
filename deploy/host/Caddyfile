@@ -1,0 +1,14 @@
+# The only public listener. Plain HTTP on the bare IP for now.
+#
+# With a domain pointed at this host, replace `:80` with the domain name
+# (e.g. `sdrs.example.com`) and open 443 in the security group: Caddy then
+# fetches and renews a Let's Encrypt certificate itself and redirects HTTP to
+# HTTPS. Nothing else changes, except NEXT_PUBLIC_SITE_URL in the workflow.
+#
+# manage-web is deliberately absent: the CMS is reached through an SSH tunnel,
+# never from the public internet. See deploy/README.md.
+
+:80 {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3002
+}

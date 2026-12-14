@@ -1,0 +1,15 @@
+# Build context for backend/Dockerfile.
+#
+# An allowlist: everything is excluded, then exactly what the Dockerfile COPYs
+# is let back in. A file added to backend/ later — an .env, a dump, a log — stays
+# out of the image without anyone having to remember to list it here.
+#
+# Adding a COPY to the Dockerfile? Add its source below, or the build fails with
+# "not found" — which is the point.
+
+*
+
+!gradle
+!settings.gradle
+!build.gradle
+!src

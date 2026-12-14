@@ -1,0 +1,151 @@
+# Push to main -> test, build, deploy to the EC2 host. See deploy/README.md.
+#
+#   checks ──► api (test + image + deploy) ──► web (images + deploy)
+#
+# The order is not incidental. core-web prerenders from the API during
+# `next build`, so the web images are built *after* the new API is live, through
+# an SSH tunnel to it — which is also why they are built against production
+# data rather than a throwaway database.
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time, and never cancel one halfway through a migration.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  DEPLOY_HOST: 3.106.255.215
+  DEPLOY_USER: ubuntu
+  # The origin the public site is served on. Change to https://<domain> along
+  # with deploy/host/Caddyfile once there is one.
+  PUBLIC_SITE_URL: http://3.106.255.215
+  TAG: ${{ github.sha }}
+  # Links each GHCR package to this repo, so the job's GITHUB_TOKEN can pull it.
+  SOURCE_LABEL: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+jobs:
+  checks:
+    name: Typecheck and lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+
+  api:
+    name: API — test, build, deploy
+    needs: checks
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH setup
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          cp deploy/ci/known_hosts ~/.ssh/known_hosts
+          printf 'Host deploy\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  ServerAliveInterval 30\n' \
+            "$DEPLOY_HOST" "$DEPLOY_USER" > ~/.ssh/config
+
+      # CI cannot upload these (see deploy/host/deploy-gate.sh), so it checks the
+      # host already has this commit's copies before building anything.
+      - name: Host config matches this commit
+        run: |
+          ssh deploy checksums > host.sha256
+          if ! (cd deploy/host && sha256sum --check --quiet ../../host.sha256); then
+            echo "::error::/opt/sdrs on the host differs from deploy/host/ in this commit. Run deploy/admin/sync-host.sh with the admin key, then re-run this workflow."
+            exit 1
+          fi
+
+      - name: Image name
+        run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sdrs" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      # The Dockerfile runs `gradle build`, so the unit tests run here.
+      - name: Build image (runs the tests)
+        run: |
+          docker build --progress plain --label "$SOURCE_LABEL" \
+            -t "$IMAGE_PREFIX-api:$TAG" -t "$IMAGE_PREFIX-api:latest" backend
+          docker push --all-tags "$IMAGE_PREFIX-api"
+
+      # The deploy key can only run deploy-gate.sh; this is its `deploy` command.
+      # Actor and token go on stdin so they never appear in the host's `ps`.
+      - name: Deploy API
+        run: |
+          printf '%s\n%s\n' "${{ github.actor }}" "${{ secrets.GITHUB_TOKEN }}" | ssh deploy deploy api "$TAG"
+
+  web:
+    name: Front ends — build, deploy
+    needs: api
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ env.PUBLIC_SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image name
+        run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sdrs" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: SSH setup
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          cp deploy/ci/known_hosts ~/.ssh/known_hosts
+          printf 'Host deploy\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  ServerAliveInterval 30\n' \
+            "$DEPLOY_HOST" "$DEPLOY_USER" > ~/.ssh/config
+
+      # localhost:8085 on this runner becomes the production API, which is the
+      # address frozen into the bundles and the one the containers use there.
+      # The deploy key permits this one forward (permitopen) and no other.
+      - name: Tunnel to the production API
+        run: |
+          ssh -fN -o ExitOnForwardFailure=yes -L 8085:127.0.0.1:8085 deploy
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://127.0.0.1:8085/actuator/health
+
+      - name: Build core-web
+        run: |
+          docker build --progress plain --network host -f deploy/ci/web.Dockerfile --label "$SOURCE_LABEL" \
+            --build-arg APP=core-web \
+            --build-arg NEXT_PUBLIC_SITE_URL="$PUBLIC_SITE_URL" \
+            -t "$IMAGE_PREFIX-core-web:$TAG" -t "$IMAGE_PREFIX-core-web:latest" .
+          docker push --all-tags "$IMAGE_PREFIX-core-web"
+
+      - name: Build manage-web
+        run: |
+          docker build --progress plain --network host -f deploy/ci/web.Dockerfile --label "$SOURCE_LABEL" \
+            --build-arg APP=manage-web \
+            --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3003 \
+            --build-arg NEXT_PUBLIC_PUBLIC_SITE_URL="$PUBLIC_SITE_URL" \
+            -t "$IMAGE_PREFIX-manage-web:$TAG" -t "$IMAGE_PREFIX-manage-web:latest" .
+          docker push --all-tags "$IMAGE_PREFIX-manage-web"
+
+      - name: Deploy front ends
+        run: |
+          printf '%s\n%s\n' "${{ github.actor }}" "${{ secrets.GITHUB_TOKEN }}" | ssh deploy deploy web "$TAG"
+
+      - name: Smoke test
+        run: curl -fsS -o /dev/null -w "%{http_code} %{url_effective}\n" "$PUBLIC_SITE_URL/"

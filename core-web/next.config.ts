@@ -3,6 +3,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /**
+   * A self-contained server under `.next/standalone`, so the Docker image ships
+   * `server.js` plus the traced files rather than the whole `node_modules`.
+   * The image is a fraction of the size and the server needs far less memory,
+   * which matters on the single small host it runs on. See `deploy/`.
+   */
+  output: "standalone",
+
+  /**
    * This app lives in a workspace, and it imports `@sdrs/shared` from outside its
    * own directory. Tracing has to start at the repo root or the shared package is
    * left out of the build output.

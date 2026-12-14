@@ -1,0 +1,201 @@
+# Production stack for the single EC2 host. Copied to /opt/sdrs by
+# deploy/admin/sync-host.sh — never by CI, which may only choose image tags (see
+# deploy-gate.sh). Not used for local development (that is backend/docker-compose.yml
+# plus `npm run dev`).
+#
+# **Host networking throughout.** The front ends are built with
+# NEXT_PUBLIC_API_BASE_URL=http://localhost:8085/api frozen into them (see
+# deploy/ci/web.Dockerfile), so the API has to be at that address at runtime too.
+# Every service therefore binds 127.0.0.1 only, and the one thing listening on a
+# public interface is Caddy on :80.
+#
+#   :80            caddy       -> 127.0.0.1:3002
+#   127.0.0.1:3002 core-web    the public site
+#   127.0.0.1:3003 manage-web  the CMS — SSH tunnel only, never proxied
+#   127.0.0.1:8085 api         sdrs-api
+#   127.0.0.1:5432 postgres
+#   127.0.0.1:6379 redis
+#
+# Memory is the binding constraint (a 1 GB instance plus swap), hence the
+# explicit heap and buffer sizes.
+#
+# **Configuration is one file, /opt/sdrs/.env**, never in git. Compose reads it
+# only to fill in the ${...} below — it is not handed to any container whole —
+# so each service receives exactly the variables its `environment:` names, and
+# core-web receives no secret at all. deploy.sh maintains the image tags in it.
+#
+# `${VAR:?...}` means required: a missing or misspelled name in .env stops
+# compose before anything starts, naming the variable. `${VAR:-x}` has a
+# default. Each value appears once even where two services need it (the
+# database password, the API admin account), so the two cannot drift apart.
+
+name: sdrs
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sdrs
+      POSTGRES_USER: sdrs
+      POSTGRES_PASSWORD: ${SDRS_DB_PASSWORD:?set SDRS_DB_PASSWORD in /opt/sdrs/.env}
+    command:
+      - postgres
+      - -c
+      - listen_addresses=127.0.0.1
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - max_connections=30
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sdrs -d sdrs"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  redis:
+    image: redis:8-alpine
+    network_mode: host
+    restart: unless-stopped
+    # Host networking means every container shares this loopback — core-web,
+    # the internet-facing one, included. So a password, which only the API gets.
+    # Written into a config file at start rather than passed as --requirepass,
+    # which would put it in `ps` on the host. Keep it hex (`openssl rand -hex 24`):
+    # a `"` or `\` in it breaks the config line and Redis will not start.
+    user: redis
+    environment:
+      REDIS_PASSWORD: ${SDRS_REDIS_PASSWORD:?set SDRS_REDIS_PASSWORD in /opt/sdrs/.env}
+      REDISCLI_AUTH: ${SDRS_REDIS_PASSWORD:?set SDRS_REDIS_PASSWORD in /opt/sdrs/.env}
+    # A cache, nothing more: no persistence, bounded, loopback only.
+    command:
+      - sh
+      - -c
+      - >-
+        printf 'requirepass "%s"\n' "$$REDIS_PASSWORD" > /tmp/redis.conf &&
+        exec redis-server /tmp/redis.conf --bind 127.0.0.1 --port 6379
+        --save "" --appendonly no
+        --maxmemory 48mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      # REDISCLI_AUTH above is how redis-cli authenticates without -a.
+      test: ["CMD-SHELL", "redis-cli -h 127.0.0.1 ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  api:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX in /opt/sdrs/.env}-api:${API_TAG:?run deploy.sh to set API_TAG}
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      SDRS_DB_PASSWORD: ${SDRS_DB_PASSWORD:?set SDRS_DB_PASSWORD in /opt/sdrs/.env}
+      SDRS_ADMIN_USERNAME: ${SDRS_ADMIN_USERNAME:-admin}
+      # Required here even though application.properties defaults it, so a typo
+      # cannot quietly make the production password `admin`.
+      SDRS_ADMIN_PASSWORD: ${SDRS_ADMIN_PASSWORD:?set SDRS_ADMIN_PASSWORD in /opt/sdrs/.env}
+      # Required rather than defaulted: `seed` vs `!seed` is a decision.
+      SDRS_LIQUIBASE_CONTEXTS: ${SDRS_LIQUIBASE_CONTEXTS:?set SDRS_LIQUIBASE_CONTEXTS in /opt/sdrs/.env}
+      SDRS_CACHE_TTL: ${SDRS_CACHE_TTL:-24h}
+      SDRS_LOG_LEVEL_ROOT: ${SDRS_LOG_LEVEL_ROOT:-INFO}
+      SDRS_LOG_LEVEL_APP: ${SDRS_LOG_LEVEL_APP:-INFO}
+      SDRS_SERVER_ADDRESS: 127.0.0.1
+      SDRS_PORT: "8085"
+      SDRS_DB_URL: jdbc:postgresql://127.0.0.1:5432/sdrs
+      SDRS_DB_USERNAME: sdrs
+      SDRS_DB_POOL_SIZE: "5"
+      SDRS_REDIS_HOST: 127.0.0.1
+      SDRS_REDIS_PORT: "6379"
+      SDRS_REDIS_PASSWORD: ${SDRS_REDIS_PASSWORD:?set SDRS_REDIS_PASSWORD in /opt/sdrs/.env}
+      JAVA_TOOL_OPTIONS: >-
+        -Xms128m -Xmx288m -XX:MaxMetaspaceSize=160m -Xss512k
+        -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+    volumes:
+      - api-logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8085'"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+    logging: *logging
+
+  core-web:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX in /opt/sdrs/.env}-core-web:${WEB_TAG:?run deploy.sh to set WEB_TAG}
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      PORT: "3002"
+      HOSTNAME: 127.0.0.1
+      CONTENT_REVALIDATE_SECONDS: "300"
+      NODE_OPTIONS: --max-old-space-size=160
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3002/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *logging
+
+  manage-web:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX in /opt/sdrs/.env}-manage-web:${WEB_TAG:?run deploy.sh to set WEB_TAG}
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      # The API's admin account, under the names manage-web reads.
+      BACKEND_ADMIN_USERNAME: ${SDRS_ADMIN_USERNAME:-admin}
+      BACKEND_ADMIN_PASSWORD: ${SDRS_ADMIN_PASSWORD:?set SDRS_ADMIN_PASSWORD in /opt/sdrs/.env}
+      # The CMS's own sign-in.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?set ADMIN_PASSWORD_HASH in /opt/sdrs/.env}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in /opt/sdrs/.env}
+      ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-12}
+      PORT: "3003"
+      HOSTNAME: 127.0.0.1
+      CONTENT_REVALIDATE_SECONDS: "300"
+      NODE_OPTIONS: --max-old-space-size=128
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3003/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - core-web
+    logging: *logging
+
+volumes:
+  postgres-data:
+  api-logs:
+  caddy-data:
+  caddy-config:

@@ -47,6 +47,11 @@ npm run typecheck   # both apps
 
 Per app, `cd core-web && npm run build`, and `npm start` to serve it.
 
+## Deployment
+
+Pushes to `main` build, test and deploy all three services to a single EC2 host
+via GitHub Actions. See [`deploy/README.md`](deploy/README.md).
+
 ## Why the split, and what it costs
 
 The honest trade-off, because it is not free:

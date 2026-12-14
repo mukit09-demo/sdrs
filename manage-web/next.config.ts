@@ -2,6 +2,9 @@ import { resolve } from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  /** Same as core-web: a self-contained server for the Docker image. See `deploy/`. */
+  output: "standalone",
+
   /**
    * Workspace app importing `@sdrs/shared` from outside its own directory, so
    * tracing has to start at the repo root.
