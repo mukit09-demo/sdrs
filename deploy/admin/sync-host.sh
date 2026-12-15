@@ -11,7 +11,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../host"
 
-host=${SDRS_HOST:-ubuntu@3.106.255.215}
+host=${SDRS_HOST:-ubuntu@3.110.37.151}
 key=${SDRS_ADMIN_KEY:-$HOME/.ssh/sdrs-backend.pem}
 
 scp -i "$key" -o IdentitiesOnly=yes compose.yml Caddyfile deploy.sh deploy-gate.sh "$host":/opt/sdrs/

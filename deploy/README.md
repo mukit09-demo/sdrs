@@ -1,6 +1,6 @@
 # Deployment
 
-One EC2 host (`3.106.255.215`, Ubuntu, 1 GB RAM + 2 GB swap) running the whole
+One EC2 host (`3.110.37.151`, Ubuntu, 1 GB RAM + 2 GB swap) running the whole
 stack under Docker Compose. Every push to `main` deploys it through
 [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml).
 
@@ -141,6 +141,99 @@ sync, and re-run it.
 **Revoking CI's access**: delete the deploy key's line from
 `~ubuntu/.ssh/authorized_keys`. Your own key is unaffected.
 
+## Port 22, opened per run (AWS setup, once)
+
+The security group allows SSH only from your own IP. GitHub's runners come from
+thousands of changing Azure ranges that no security group could list, so each
+job that SSHes in — `api` and `web` — instead:
+
+1. assumes an AWS role through **OIDC** — GitHub vouches for "this is a job of
+   mukit09-demo/sdrs in the production environment", AWS hands back credentials
+   that last 15 minutes, AWS's minimum. No AWS key is stored anywhere;
+2. adds an inbound rule for port 22 from **its own IP only** (`/32`),
+   described `github-actions <run>-<job>`;
+3. removes it as its last step, which runs even if the job failed or was
+   cancelled — with a second, fresh set of 15-minute credentials, so a job that
+   ran long still closes the port.
+
+If a runner dies before step 3, the rule is left behind, and the next run's
+step 2 deletes every `github-actions …` rule on port 22 before adding its own.
+The role can do nothing but add and remove rules on this one security group.
+
+In the AWS console (region **Mumbai**, `ap-south-1`):
+
+1. **IAM → Identity providers → Add provider** → OpenID Connect.
+   Provider URL `https://token.actions.githubusercontent.com`, audience
+   `sts.amazonaws.com`. (Once per AWS account.)
+2. **IAM → Roles → Create role → Custom trust policy**, paste the trust policy
+   below, skip the permissions page, name it `sdrs-github-deploy`, create.
+3. Open the role → **Add permissions → Create inline policy → JSON**, paste the
+   permission policy below, name it `sdrs-ssh-window`.
+4. Note the role's **ARN**, and the security group's **ID** (EC2 → Security
+   Groups → the instance's group, here `launch-wizard-4` → `sg-…`).
+
+Replace `<ACCOUNT_ID>` (12 digits, top right of the console) and `<SG_ID>`.
+
+Trust policy — who may assume the role:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "Federated": "arn:aws:iam::<ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com" },
+    "Action": "sts:AssumeRoleWithWebIdentity",
+    "Condition": {
+      "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+        "token.actions.githubusercontent.com:sub": [
+          "repo:mukit09-demo/sdrs:environment:Production",
+          "repo:mukit09-demo/sdrs:environment:production"
+        ]
+      }
+    }
+  }]
+}
+```
+
+The `sub` condition is what ties AWS to the GitHub environment: only a job
+running in `production` — and so only from `main` — gets in. Both spellings are
+listed because the environment on GitHub is named `Production`, and an exact
+list is stricter than `StringEqualsIgnoreCase`.
+
+Permission policy — what the role may do:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["ec2:AuthorizeSecurityGroupIngress", "ec2:RevokeSecurityGroupIngress"],
+      "Resource": "arn:aws:ec2:ap-south-1:<ACCOUNT_ID>:security-group/<SG_ID>"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "ec2:DescribeSecurityGroupRules",
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+`Describe…` cannot be limited to one group — AWS does not support that for
+read calls — and only lets the role *list* rules, not change them.
+
+Then on GitHub, in the `production` environment → **Environment variables**
+(variables, not secrets — neither value is sensitive):
+
+| Name | Value |
+|---|---|
+| `AWS_DEPLOY_ROLE_ARN` | `arn:aws:iam::<ACCOUNT_ID>:role/sdrs-github-deploy` |
+| `DEPLOY_SECURITY_GROUP_ID` | `sg-…` |
+
+Leave your own SSH rule in the security group as it is.
+
 ## GitHub setup (once)
 
 1. **Environment.** *Settings → Environments → New environment*, named
@@ -174,7 +267,7 @@ stdin for the length of one pull.
 ## Day to day
 
 ```bash
-ssh -i ~/.ssh/sdrs-backend.pem -o IdentitiesOnly=yes ubuntu@3.106.255.215
+ssh -i ~/.ssh/sdrs-backend.pem -o IdentitiesOnly=yes ubuntu@3.110.37.151
 cd /opt/sdrs
 docker compose ps
 docker compose logs -f api          # or core-web, manage-web, caddy
@@ -184,7 +277,7 @@ docker compose logs -f api          # or core-web, manage-web, caddy
 <http://localhost:3003>:
 
 ```bash
-ssh -i ~/.ssh/sdrs-backend.pem -o IdentitiesOnly=yes -N -L 3003:127.0.0.1:3003 ubuntu@3.106.255.215
+ssh -i ~/.ssh/sdrs-backend.pem -o IdentitiesOnly=yes -N -L 3003:127.0.0.1:3003 ubuntu@3.110.37.151
 ```
 
 Browsers treat `localhost` as a secure origin, so manage-web's `Secure` session

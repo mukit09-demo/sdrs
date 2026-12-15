@@ -2,6 +2,10 @@
 #
 #   checks ──► api (test + image + deploy) ──► web (images + deploy)
 #
+# Port 22 is closed to the internet. Each job that SSHes in opens it to its own
+# runner's IP for the length of the job and closes it at the end, through an AWS
+# role it assumes with OIDC — no AWS keys stored in GitHub. See deploy/README.md.
+#
 # The order is not incidental. core-web prerenders from the API during
 # `next build`, so the web images are built *after* the new API is live, through
 # an SSH tunnel to it — which is also why they are built against production
@@ -24,11 +28,12 @@ permissions:
   packages: write
 
 env:
-  DEPLOY_HOST: 3.106.255.215
+  DEPLOY_HOST: 3.110.37.151
   DEPLOY_USER: ubuntu
+  AWS_REGION: ap-south-1
   # The origin the public site is served on. Change to https://<domain> along
   # with deploy/host/Caddyfile once there is one.
-  PUBLIC_SITE_URL: http://3.106.255.215
+  PUBLIC_SITE_URL: http://3.110.37.151
   TAG: ${{ github.sha }}
   # Links each GHCR package to this repo, so the job's GITHUB_TOKEN can pull it.
   SOURCE_LABEL: org.opencontainers.image.source=https://github.com/${{ github.repository }}
@@ -52,6 +57,10 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      packages: write
+      id-token: write   # lets the job ask AWS for short-lived credentials
     steps:
       - uses: actions/checkout@v4
 
@@ -63,6 +72,35 @@ jobs:
           cp deploy/ci/known_hosts ~/.ssh/known_hosts
           printf 'Host deploy\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  ServerAliveInterval 30\n' \
             "$DEPLOY_HOST" "$DEPLOY_USER" > ~/.ssh/config
+
+      # Opens port 22 to this runner's IP only, until Close SSH removes it at the end
+      # of the job. The rule is labelled with the run, so the close step (and the next
+      # run, if this one died) can find it.
+      - name: AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          # AWS's minimum. Enough to open the port; Close SSH fetches its own.
+          role-duration-seconds: 900
+
+      - name: Open SSH to this runner
+        env:
+          SG: ${{ vars.DEPLOY_SECURITY_GROUP_ID }}
+        run: |
+          # Leftovers from a run that was killed before it could close.
+          stale=$(aws ec2 describe-security-group-rules \
+            --filters Name=group-id,Values="$SG" \
+            --query "SecurityGroupRules[?FromPort==\`22\` && starts_with(Description || '', 'github-actions ')].SecurityGroupRuleId" \
+            --output text)
+          if [ -n "$stale" ]; then
+            aws ec2 revoke-security-group-ingress --group-id "$SG" --security-group-rule-ids $stale > /dev/null
+          fi
+          ip=$(curl -fsS https://checkip.amazonaws.com)
+          aws ec2 authorize-security-group-ingress --group-id "$SG" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=${ip}/32,Description=github-actions ${GITHUB_RUN_ID}-${GITHUB_JOB}}]" > /dev/null
+          echo "RUNNER_IP=$ip" >> "$GITHUB_ENV"
+          echo "port 22 open to $ip"
 
       # CI cannot upload these (see deploy/host/deploy-gate.sh), so it checks the
       # host already has this commit's copies before building anything.
@@ -93,6 +131,26 @@ jobs:
         run: |
           printf '%s\n%s\n' "${{ github.actor }}" "${{ secrets.GITHUB_TOKEN }}" | ssh deploy deploy api "$TAG"
 
+      # Fresh credentials for closing, so a job that ran past the first set's
+      # 15 minutes still closes the port. Both run even when an earlier step
+      # failed or the run was cancelled.
+      - name: AWS credentials (for closing)
+        if: always() && env.RUNNER_IP != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 900
+
+      - name: Close SSH
+        if: always() && env.RUNNER_IP != ''
+        env:
+          SG: ${{ vars.DEPLOY_SECURITY_GROUP_ID }}
+        run: |
+          aws ec2 revoke-security-group-ingress --group-id "$SG" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=${RUNNER_IP}/32}]" > /dev/null
+          echo "port 22 closed to $RUNNER_IP"
+
   web:
     name: Front ends — build, deploy
     needs: api
@@ -100,6 +158,10 @@ jobs:
     environment:
       name: production
       url: ${{ env.PUBLIC_SITE_URL }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write   # lets the job ask AWS for short-lived credentials
     steps:
       - uses: actions/checkout@v4
 
@@ -117,6 +179,35 @@ jobs:
           cp deploy/ci/known_hosts ~/.ssh/known_hosts
           printf 'Host deploy\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  ServerAliveInterval 30\n' \
             "$DEPLOY_HOST" "$DEPLOY_USER" > ~/.ssh/config
+
+      # Opens port 22 to this runner's IP only, until Close SSH removes it at the end
+      # of the job. The rule is labelled with the run, so the close step (and the next
+      # run, if this one died) can find it.
+      - name: AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          # AWS's minimum. Enough to open the port; Close SSH fetches its own.
+          role-duration-seconds: 900
+
+      - name: Open SSH to this runner
+        env:
+          SG: ${{ vars.DEPLOY_SECURITY_GROUP_ID }}
+        run: |
+          # Leftovers from a run that was killed before it could close.
+          stale=$(aws ec2 describe-security-group-rules \
+            --filters Name=group-id,Values="$SG" \
+            --query "SecurityGroupRules[?FromPort==\`22\` && starts_with(Description || '', 'github-actions ')].SecurityGroupRuleId" \
+            --output text)
+          if [ -n "$stale" ]; then
+            aws ec2 revoke-security-group-ingress --group-id "$SG" --security-group-rule-ids $stale > /dev/null
+          fi
+          ip=$(curl -fsS https://checkip.amazonaws.com)
+          aws ec2 authorize-security-group-ingress --group-id "$SG" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=${ip}/32,Description=github-actions ${GITHUB_RUN_ID}-${GITHUB_JOB}}]" > /dev/null
+          echo "RUNNER_IP=$ip" >> "$GITHUB_ENV"
+          echo "port 22 open to $ip"
 
       # localhost:8085 on this runner becomes the production API, which is the
       # address frozen into the bundles and the one the containers use there.
@@ -149,3 +240,23 @@ jobs:
 
       - name: Smoke test
         run: curl -fsS -o /dev/null -w "%{http_code} %{url_effective}\n" "$PUBLIC_SITE_URL/"
+
+      # Fresh credentials for closing, so a job that ran past the first set's
+      # 15 minutes still closes the port. Both run even when an earlier step
+      # failed or the run was cancelled.
+      - name: AWS credentials (for closing)
+        if: always() && env.RUNNER_IP != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 900
+
+      - name: Close SSH
+        if: always() && env.RUNNER_IP != ''
+        env:
+          SG: ${{ vars.DEPLOY_SECURITY_GROUP_ID }}
+        run: |
+          aws ec2 revoke-security-group-ingress --group-id "$SG" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=${RUNNER_IP}/32}]" > /dev/null
+          echo "port 22 closed to $RUNNER_IP"
