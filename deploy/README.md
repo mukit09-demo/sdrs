@@ -187,8 +187,8 @@ Trust policy — who may assume the role:
       "StringEquals": {
         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
         "token.actions.githubusercontent.com:sub": [
-          "repo:mukit09-demo/sdrs:environment:Production",
-          "repo:mukit09-demo/sdrs:environment:production"
+          "repo:mukit09-demo@281504090/sdrs@1386005416:environment:Production",
+          "repo:mukit09-demo@281504090/sdrs@1386005416:environment:production"
         ]
       }
     }
@@ -200,6 +200,11 @@ The `sub` condition is what ties AWS to the GitHub environment: only a job
 running in `production` — and so only from `main` — gets in. Both spellings are
 listed because the environment on GitHub is named `Production`, and an exact
 list is stricter than `StringEqualsIgnoreCase`.
+
+The `@281504090` and `@1386005416` are the owner's and the repo's numeric IDs:
+this repo issues GitHub's *immutable* subject, so a renamed or re-created
+`mukit09-demo/sdrs` cannot match. If the role is ever refused, check the prefix
+with `curl -s https://api.github.com/repos/mukit09-demo/sdrs/actions/oidc/customization/sub`.
 
 Permission policy — what the role may do:
 

@@ -121,9 +121,10 @@ jobs:
       # The Dockerfile runs `gradle build`, so the unit tests run here.
       - name: Build image (runs the tests)
         run: |
-          docker build --progress plain --label "$SOURCE_LABEL" \
+          docker build --progress plain --provenance=false --label "$SOURCE_LABEL" \
             -t "$IMAGE_PREFIX-api:$TAG" -t "$IMAGE_PREFIX-api:latest" backend
-          docker push --all-tags "$IMAGE_PREFIX-api"
+          docker push "$IMAGE_PREFIX-api:$TAG"
+          docker push "$IMAGE_PREFIX-api:latest"
 
       # The deploy key can only run deploy-gate.sh; this is its `deploy` command.
       # Actor and token go on stdin so they never appear in the host's `ps`.
@@ -219,20 +220,22 @@ jobs:
 
       - name: Build core-web
         run: |
-          docker build --progress plain --network host -f deploy/ci/web.Dockerfile --label "$SOURCE_LABEL" \
+          docker build --progress plain --provenance=false --network host -f deploy/ci/web.Dockerfile --label "$SOURCE_LABEL" \
             --build-arg APP=core-web \
             --build-arg NEXT_PUBLIC_SITE_URL="$PUBLIC_SITE_URL" \
             -t "$IMAGE_PREFIX-core-web:$TAG" -t "$IMAGE_PREFIX-core-web:latest" .
-          docker push --all-tags "$IMAGE_PREFIX-core-web"
+          docker push "$IMAGE_PREFIX-core-web:$TAG"
+          docker push "$IMAGE_PREFIX-core-web:latest"
 
       - name: Build manage-web
         run: |
-          docker build --progress plain --network host -f deploy/ci/web.Dockerfile --label "$SOURCE_LABEL" \
+          docker build --progress plain --provenance=false --network host -f deploy/ci/web.Dockerfile --label "$SOURCE_LABEL" \
             --build-arg APP=manage-web \
             --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3003 \
             --build-arg NEXT_PUBLIC_PUBLIC_SITE_URL="$PUBLIC_SITE_URL" \
             -t "$IMAGE_PREFIX-manage-web:$TAG" -t "$IMAGE_PREFIX-manage-web:latest" .
-          docker push --all-tags "$IMAGE_PREFIX-manage-web"
+          docker push "$IMAGE_PREFIX-manage-web:$TAG"
+          docker push "$IMAGE_PREFIX-manage-web:latest"
 
       - name: Deploy front ends
         run: |
