@@ -31,10 +31,11 @@ env:
   DEPLOY_HOST: 3.110.37.151
   DEPLOY_USER: ubuntu
   AWS_REGION: ap-south-1
-  # The origin the public site is served on. Change to https://<domain> along
-  # with deploy/host/Caddyfile once there is one.
-  PUBLIC_SITE_URL: http://3.110.37.151
-  TAG: ${{ github.sha }}
+  # The origin the public site is served on, frozen into both front ends and
+  # used by the smoke test. Set the `production` environment variable
+  # PUBLIC_SITE_URL to https://<domain> together with SDRS_DOMAIN on the host —
+  # see "Enabling HTTPS" in deploy/README.md. Unset, it is the bare IP over HTTP.
+  PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'http://3.110.37.151' }}
   # Links each GHCR package to this repo, so the job's GITHUB_TOKEN can pull it.
   SOURCE_LABEL: org.opencontainers.image.source=https://github.com/${{ github.repository }}
 
@@ -112,8 +113,12 @@ jobs:
             exit 1
           fi
 
-      - name: Image name
-        run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sdrs" >> "$GITHUB_ENV"
+      # Tagged with the commit's first 12 hex chars: readable in `docker ps`,
+      # long enough not to collide. deploy-gate.sh accepts exactly that length.
+      - name: Image name and tag
+        run: |
+          echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sdrs" >> "$GITHUB_ENV"
+          echo "TAG=${GITHUB_SHA::12}" >> "$GITHUB_ENV"
 
       - name: Log in to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
@@ -166,8 +171,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Image name
-        run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sdrs" >> "$GITHUB_ENV"
+      # Tagged with the commit's first 12 hex chars: readable in `docker ps`,
+      # long enough not to collide. deploy-gate.sh accepts exactly that length.
+      - name: Image name and tag
+        run: |
+          echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sdrs" >> "$GITHUB_ENV"
+          echo "TAG=${GITHUB_SHA::12}" >> "$GITHUB_ENV"
 
       - name: Log in to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin

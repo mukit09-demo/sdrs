@@ -13,7 +13,7 @@
 #
 #   checksums                 sha256 of the files below, so CI can refuse to
 #                             deploy onto a host whose config has drifted
-#   deploy api|web <40-hex>   registry user + token on stdin -> deploy.sh
+#   deploy api|web <12-hex>   registry user + token on stdin -> deploy.sh
 #
 # Deliberately *no* upload. A key that can replace deploy.sh can run anything,
 # and one that can replace compose.yml can start a privileged container. So CI
@@ -43,7 +43,7 @@ case "${args[0]:-}" in
     target=${args[1]}
     tag=${args[2]}
     [[ "$target" == api || "$target" == web ]] || refuse "unknown target"
-    [[ "$tag" =~ ^[0-9a-f]{40}$ ]] || refuse "tag must be a full commit sha"
+    [[ "$tag" =~ ^[0-9a-f]{12}$ ]] || refuse "tag must be a 12-char commit sha prefix"
 
     # stdin: the GitHub actor, then the job's GITHUB_TOKEN. Never on the
     # command line, where `ps` on this host would show it.

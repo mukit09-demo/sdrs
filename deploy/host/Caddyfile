@@ -1,14 +1,16 @@
-# The only public listener. Plain HTTP on the bare IP for now.
+# The only public listener.
 #
-# With a domain pointed at this host, replace `:80` with the domain name
-# (e.g. `sdrs.example.com`) and open 443 in the security group: Caddy then
-# fetches and renews a Let's Encrypt certificate itself and redirects HTTP to
-# HTTPS. Nothing else changes, except NEXT_PUBLIC_SITE_URL in the workflow.
+# The site address comes from SDRS_DOMAIN in /opt/sdrs/.env (compose passes it
+# in as SDRS_SITE_ADDRESS). Unset, it is `:80`: plain HTTP on the bare IP.
+# Set to a domain — `sdrs.example.com`, or `example.com, www.example.com` for
+# both — Caddy fetches and renews a Let's Encrypt certificate itself, serves
+# HTTPS on 443 and redirects HTTP to it. Only once the A record resolves to this
+# host and 443 is open: see "Enabling HTTPS" in deploy/README.md.
 #
 # manage-web is deliberately absent: the CMS is reached through an SSH tunnel,
 # never from the public internet. See deploy/README.md.
 
-:80 {
+{$SDRS_SITE_ADDRESS} {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3002
 }

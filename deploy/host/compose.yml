@@ -7,9 +7,9 @@
 # NEXT_PUBLIC_API_BASE_URL=http://localhost:8085/api frozen into them (see
 # deploy/ci/web.Dockerfile), so the API has to be at that address at runtime too.
 # Every service therefore binds 127.0.0.1 only, and the one thing listening on a
-# public interface is Caddy on :80.
+# public interface is Caddy on :80 (and :443 once SDRS_DOMAIN is set).
 #
-#   :80            caddy       -> 127.0.0.1:3002
+#   :80 / :443     caddy       -> 127.0.0.1:3002
 #   127.0.0.1:3002 core-web    the public site
 #   127.0.0.1:3003 manage-web  the CMS — SSH tunnel only, never proxied
 #   127.0.0.1:8085 api         sdrs-api
@@ -186,6 +186,10 @@ services:
     image: caddy:2-alpine
     network_mode: host
     restart: unless-stopped
+    environment:
+      # Unset: plain HTTP on :80. A domain: HTTPS with a Let's Encrypt
+      # certificate. See the Caddyfile.
+      SDRS_SITE_ADDRESS: ${SDRS_DOMAIN:-:80}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

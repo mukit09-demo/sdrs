@@ -32,7 +32,7 @@ push to main
 key lives.
 
 Images are `ghcr.io/<owner>/sdrs-{api,core-web,manage-web}`, tagged with the
-commit SHA and `latest`. Nothing is built on the host — it is too small to run
+first 12 characters of the commit SHA and `latest`. Nothing is built on the host — it is too small to run
 `next build` — it only pulls and restarts.
 
 ## Why the web images are built through a tunnel
@@ -49,7 +49,7 @@ every five minutes after that.
 
 | | | |
 |---|---|---|
-| `:80` | Caddy | the only public port → core-web |
+| `:80`, `:443` | Caddy | the only public ports → core-web; 443 only once `SDRS_DOMAIN` is set |
 | `127.0.0.1:3002` | core-web | |
 | `127.0.0.1:3003` | manage-web | SSH tunnel only |
 | `127.0.0.1:8085` | sdrs-api | never public; `/api` is not proxied |
@@ -74,6 +74,7 @@ One file, but no container sees it whole. Compose reads it only to fill in the
 | Variable in `.env` | Reaches |
 |---|---|
 | `IMAGE_PREFIX`, `API_TAG`, `WEB_TAG` | no container — they pick the images |
+| `SDRS_DOMAIN` (optional) | caddy, as its site address — see [Enabling HTTPS](#enabling-https) |
 | `SDRS_DB_PASSWORD` | postgres (as `POSTGRES_PASSWORD`), api |
 | `SDRS_ADMIN_USERNAME`, `SDRS_ADMIN_PASSWORD` | api, and manage-web as `BACKEND_ADMIN_*` |
 | `SDRS_REDIS_PASSWORD` | redis, api |
@@ -118,7 +119,7 @@ Two SSH keys log in as `ubuntu`:
   ```
 
   so whatever a client asks for, sshd runs [`deploy-gate.sh`](host/deploy-gate.sh),
-  which accepts only `checksums` and `deploy api|web <full sha>`. No shell, no
+  which accepts only `checksums` and `deploy api|web <12-char sha>`. No shell, no
   `scp`, and one tunnel, to the API, because the web build needs it. Every
   call, refused or not, goes to the journal:
   `sudo journalctl -t sdrs-deploy`.
@@ -299,9 +300,33 @@ with a personal access token that has `read:packages`.
 
 **Re-running a deploy** without a new commit: *Actions → deploy → Run workflow*.
 
-## Adding a domain
+## Enabling HTTPS
 
-1. Point an `A` record at the host and open 443 in the security group.
-2. In `Caddyfile`, replace `:80` with the domain name and run
-   `deploy/admin/sync-host.sh`. Caddy then gets and renews the certificate itself.
-3. In the workflow, set `PUBLIC_SITE_URL` to `https://<domain>`.
+Until a domain points here, the site is plain HTTP on `http://3.110.37.151`:
+`SDRS_DOMAIN` is unset on the host and `PUBLIC_SITE_URL` is unset on GitHub, and
+both fall back to the IP. Switching to HTTPS needs no commit, only these, in order:
+
+1. **DNS.** An `A` record for the domain (and `www`, if wanted) → `3.110.37.151`.
+   Wait until `dig +short <domain>` returns that IP everywhere — Caddy asks Let's
+   Encrypt for the certificate as soon as it starts, and that fails while DNS
+   still points elsewhere.
+2. **Security group.** Inbound TCP 443 from `0.0.0.0/0` (and UDP 443 for
+   HTTP/3, optional). Keep 80 open: Let's Encrypt validates over it, and Caddy
+   uses it to redirect to HTTPS.
+3. **Host.** In an admin shell, add to `/opt/sdrs/.env`
+
+   ```
+   SDRS_DOMAIN=sdrs.example.com
+   ```
+
+   (or `SDRS_DOMAIN=example.com, www.example.com` for both), then
+   `docker compose up -d caddy` and `docker compose logs -f caddy` until it
+   reports `certificate obtained successfully`.
+4. **GitHub.** *Settings → Secrets and variables → Actions → Variables* → new
+   **repository** variable `PUBLIC_SITE_URL` = `https://sdrs.example.com`. Then
+   *Actions → deploy → Run workflow*: the front ends have the site URL frozen
+   into them at build time, so they must be rebuilt, and the smoke test then
+   checks the HTTPS address.
+
+Once the domain is set, Caddy no longer answers requests to the bare IP.
+Undo by removing `SDRS_DOMAIN` and the variable, and re-running the workflow.
